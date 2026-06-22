@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2003.06651",
+  "split": "train",
+  "title": "Word Sense Disambiguation for 158 Languages using Word Embeddings Only",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\14.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2003.06651.txt"
+}

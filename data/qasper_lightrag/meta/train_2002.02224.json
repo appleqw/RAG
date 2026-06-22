@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2002.02224",
+  "split": "train",
+  "title": "Citation Data of Czech Apex Courts",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\10.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2002.02224.txt"
+}

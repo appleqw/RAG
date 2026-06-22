@@ -1,0 +1,238 @@
+[PARA_ID=validation_1909.13104::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Attention-based method for categorizing different types of online harassment language
+
+
+[PARA_ID=validation_1909.13104::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+In the era of social media and networking platforms, Twitter has been doomed for abuse and harassment toward users specifically women. Monitoring the contents including sexism and sexual harassment in traditional media is easier than monitoring on the online social media platforms like Twitter, because of the large amount of user generated content in these media. So, the research about the automated detection of content containing sexual or racist harassment is an important issue and could be the basis for removing that content or flagging it for human evaluation. Previous studies have been focused on collecting data about sexism and racism in very broad terms. However, there is not much study focusing on different types of online harassment alone attracting natural language processing techniques. In this work, we present an attention-based approach for the detection of harassment in tweets and the detection of different types of harassment as well. Our approach is based on the Recurrent Neural Networks and particularly we are using a deep, classification specific attention mechanism. Moreover, we present a comparison between different variations of this attention-based approach.
+
+
+[PARA_ID=validation_1909.13104::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+In the era of social media and networking platforms, Twitter has been doomed for abuse and harassment toward users specifically women. In fact, online harassment becomes very common in Twitter and there have been a lot of critics that Twitter has become the platform for many racists, misogynists and hate groups which can express themselves openly. Online harassment is usually in the form of verbal or graphical formats and is considered harassment, because it is neither invited nor has the consent of the receipt. Monitoring the contents including sexism and sexual harassment in traditional media is easier than monitoring on the online social media platforms like Twitter. The main reason is because of the large amount of user generated content in these media. So, the research about the automated detection of content containing sexual harassment is an important issue and could be the basis for removing that content or flagging it for human evaluation. The basic goal of this automatic classification is that it will significantly improve the process of detecting these types of hate speech on social media by reducing the time and effort required by human beings.
+
+
+[PARA_ID=validation_1909.13104::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Previous studies have been focused on collecting data about sexism and racism in very broad terms or have proposed two categories of sexism as benevolent or hostile sexism BIBREF0, which undermines other types of online harassment. However, there is no much study focusing on different types online harassment alone attracting natural language processing techniques.
+
+
+[PARA_ID=validation_1909.13104::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper we present our work, which is a part of the SociaL Media And Harassment Competition of the ECML PKDD 2019 Conference. The topic of the competition is the classification of different types of harassment and it is divided in two tasks. The first one is the classification of the tweets in harassment and non-harassment categories, while the second one is the classification in specific harassment categories like indirect harassment, physical and sexual harassment as well. We are using the dataset of the competition, which includes text from tweets having the aforementioned categories. Our approach is based on the Recurrent Neural Networks and particularly we are using a deep, classiﬁcation specific attention mechanism. Moreover, we present a comparison between different variations of this attention-based approach like multi-attention and single attention models. The next Section includes a short description of the related work, while the third Section includes a description of the dataset. After that, we describe our methodology. Finally, we describe the experiments and we present the results and our conclusion.
+
+
+[PARA_ID=validation_1909.13104::S1::P0]
+[SECTION=Related Work]
+[ROLE=background]
+Waseem et al. BIBREF1 were the first who collected hateful tweets and categorized them into being sexist, racist or neither. However, they did not provide specific definitions for each category. Jha and Mamidi BIBREF0 focused on just sexist tweets and proposed two categories of hostile and benevolent sexism. However, these categories were general as they ignored other types of sexism happening in social media. Sharifirad S. and Matwin S. BIBREF2 proposed complimentary categories of sexist language inspired from social science work. They categorized the sexist tweets into the categories of indirect harassment, information threat, sexual harassment and physical harassment. In the next year the same authors proposed BIBREF3 a more comprehensive categorization of online harassment in social media e.g. twitter into the following categories, indirect harassment, information threat, sexual harassment, physical harassment and not sexist.
+
+
+[PARA_ID=validation_1909.13104::S1::P1]
+[SECTION=Related Work]
+[ROLE=background]
+For the detection of hate speech in social media like twitter, many approaches have been proposed. Jha and Mamidi BIBREF0 tested support vector machine, bi-directional RNN encoder-decoder and FastText on hostile and benevolent sexist tweets. They also used SentiWordNet and subjectivity lexicon on the extracted phrases to show the polarity of the tweets. Sharifirad et al. BIBREF4 trained, tested and evaluated different classification methods on the SemEval2018 dataset and chose the classifier with the highest accuracy for testing on each category of sexist tweets to know the mental state and the affectual state of the user who tweets in each category. To overcome the limitations of small data sets on sexist speech detection, Sharifirad S. et al. BIBREF5 have applied text augmentation and text generation with certain success. They have generated new tweets by replacing words in order to increase the size of our training set. Moreover, in the presented text augmentation approach, the number of tweets in each class remains the same, but their words are augmented with words extracted from their ConceptNet relations and their description extracted from Wikidata. Zhang et al. BIBREF6 combined convolutional and gated recurrent networks to detect hate speech in tweets. Others have proposed different methods, which are not based on deep learning. Burnap and Williams BIBREF7 used Support Vector Machines, Random Forests and a meta-classifier to distinguish between hateful and non-hateful messages. A survey of recent research in the field is presented in BIBREF8. For the problem of the hate speech detection a few approaches have been proposed that are based on the Attention mechanism. Pavlopoulos et al. BIBREF9 have proposed a novel, classification-specific attention mechanism that improves the performance of the RNN further for the detection of abusive content in the web. Xie et al. BIBREF10 for emotion intensity prediction, which is a similar problem to ours, have proposed a novel attention mechanism for CNN model that associates attention-based weights for every convolution window. Park and Fung BIBREF11 transformed the classiﬁcation into a 2-step problem, where abusive text ﬁrst is distinguished from the non-abusive, and then the class of abuse (Sexism or Racism) is determined. However, while the first part of the two step classiﬁcation performs quite well, it falls short in detecting the particular class the abusive text belongs to. Pitsilis et al. BIBREF12 have proposed a detection scheme that is an ensemble of RNN classiﬁers, which incorporates various features associated with user related information, such as the users’ tendency towards racism or sexism
+
+
+[PARA_ID=validation_1909.13104::S2::P0]
+[SECTION=Dataset description]
+[ROLE=dataset]
+The dataset from Twitter that we are using in our work, consists of a train set, a validation set and a test set. It was published for the "First workshop on categorizing different types of online harassment languages in social media". The whole dataset is divided into two categories, which are harassment and non-harassment tweets. Moreover, considering the type of the harassment, the tweets are divided into three sub-categories which are indirect harassment, sexual and physical harassment. We can see in Table TABREF1 the class distribution of our dataset. One important issue here is that the categories of indirect and physical harassment seem to be more rare in the train set than in the validation and test sets. To tackle this issue, as we describe in the next section, we are performing data augmentation techniques. However, the dataset is imbalanced and this has a significant impact in our results.
+
+
+[PARA_ID=validation_1909.13104::S3::P0]
+[SECTION=Proposed methodology ::: Data augmentation]
+[ROLE=method]
+As described before one crucial issue that we are trying to tackle in this work is that the given dataset is imbalanced. Particularly, there are only a few instances from indirect and physical harassment categories respectively in the train set, while there are much more in the validation and test sets for these categories. To tackle this issue we applying a back-translation method BIBREF13, where we translate indirect and physical harassment tweets of the train set from english to german, french and greek. After that, we translate them back to english in order to achieve data augmentation. These "noisy" data that have been translated back, increase the number of indirect and physical harassment tweets and boost significantly the performance of our models.
+
+
+[PARA_ID=validation_1909.13104::S3::P1]
+[SECTION=Proposed methodology ::: Data augmentation]
+[ROLE=method]
+Another way to enrich our models is the use of pre-trained word embeddings from 2B Twitter data BIBREF14 having 27B tokens, for the initialization of the embedding layer.
+
+
+[PARA_ID=validation_1909.13104::S4::P0]
+[SECTION=Proposed methodology ::: Text processing]
+[ROLE=method]
+Before training our models we are processing the given tweets using a tweet pre-processor. The scope here is the cleaning and tokenization of the dataset.
+
+
+[PARA_ID=validation_1909.13104::S5::P0]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+We are presenting an attention-based approach for the problem of the harassment detection in tweets. In this section, we describe the basic approach of our work. We are using RNN models because of their ability to deal with sequence information. The RNN model is a chain of GRU cells BIBREF15 that transforms the tokens $w_{1}, w_{2},..., w_{k}$ of each tweet to the hidden states $h_{1}, h_{2},..., h_{k}$, followed by an LR Layer that uses $h_{k}$ to classify the tweet as harassment or non-harassment (similarly for the other categories). Given the vocabulary V and a matrix E $\in $ $R^{d \times \vert V \vert }$ containing d-dimensional word embeddings, an initial $h_{0}$ and a tweet $w = <w_{1},.., w_{k}>$, the RNN computes $h_{1}, h_{2},..., h_{k}$, with $h_{t} \in R^{m}$, as follows:
+
+
+[PARA_ID=validation_1909.13104::S5::P1]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+where $h^{^{\prime }}_{t} \in R^{m}$ is the proposed hidden state at position t, obtained using the word embedding $x_{t}$ of token $w_{t}$ and the previous hidden state $h_{t-1}$, $\odot $ represents the element-wise multiplication, $r_{t} \in R^{m}$ is the reset gate, $z_{t} \in R^{m}$ is the update gate, $\sigma $ is the sigmoid function. Also $W_{h}, W_{z}, W_{r} \in R^{m \times d}$ and $U_{h}, U_{z}, U_{r} \in R^{m \times m}$, $b_{h}, b_{z}, b_{r} \in R^{m}$. After the computation of state $h_{k}$ the LR Layer estimates the probability that tweet w should be considered as harassment, with $W_{p} \in R^{1 \times m}, b_{p} \in R$:
+
+
+[PARA_ID=validation_1909.13104::S5::P2]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+We would like to add an attention mechanism similar to the one presented in BIBREF9, so that the LR Layer will consider the weighted sum $h_{sum}$ of all the hidden states instead of $h_{k}$:
+
+
+[PARA_ID=validation_1909.13104::S5::P3]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+$h_{sum} = \sum _{t=1}^{k} \alpha _{t}h_{t}$
+
+
+[PARA_ID=validation_1909.13104::S5::P4]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+$P_{attentionRNN} = \sigma (W_{p}h_{sum} + b_{p})$
+
+
+[PARA_ID=validation_1909.13104::S5::P5]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+Alternatively, we could pass $h_{sum}$ through an MLP with k layers and then the LR layer will estimate the corresponding probability. More formally,
+
+
+[PARA_ID=validation_1909.13104::S5::P6]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+$P_{attentionRNN} = \sigma (W_{p}h_{*} + b_{p})$
+
+
+[PARA_ID=validation_1909.13104::S5::P7]
+[SECTION=Proposed methodology ::: RNN Model and Attention Mechanism]
+[ROLE=method]
+where $h_{*}$ is the state that comes out from the MLP. The weights $\alpha _{t}$ are produced by an attention mechanism presented in BIBREF9 (see Fig. FIGREF7), which is an MLP with l layers. This attention mechanism differs from most previous ones BIBREF16, BIBREF17, because it is used in a classification setting, where there is no previously generated output sub-sequence to drive the attention. It assigns larger weights $\alpha _{t}$ to hidden states $h_{t}$ corresponding to positions, where there is more evidence that the tweet should be harassment (or any other specific type of harassment) or not. In our work we are using four attention mechanisms instead of one that is presented in BIBREF9. Particularly, we are using one attention mechanism per category. Another element that differentiates our approach from Pavlopoulos et al. BIBREF9 is that we are using a projection layer for the word embeddings (see Fig. FIGREF2). In the next subsection we describe the Model Architecture of our approach.
+
+
+[PARA_ID=validation_1909.13104::S6::P0]
+[SECTION=Proposed methodology ::: Model Architecture]
+[ROLE=method]
+The Embedding Layer is initialized using pre-trained word embeddings of dimension 200 from Twitter data that have been described in a previous sub-section. After the Embedding Layer, we are applying a Spatial Dropout Layer, which drops a certain percentage of dimensions from each word vector in the training sample. The role of Dropout is to improve generalization performance by preventing activations from becoming strongly correlated BIBREF18. Spatial Dropout, which has been proposed in BIBREF19, is an alternative way to use dropout with convolutional neural networks as it is able to dropout entire feature maps from the convolutional layer which are then not used during pooling. After that, the word embeddings are passing through a one-layer MLP, which has tanh as activation function and 128 hidden units, in order to project them in the vector space of our problem considering that they have been pre-trained using text that has a different subject. In the next step the embeddings are fed in a unidirectional GRU having 1 Stacked Layer and size 128. We prefer GRU than LSTM, because it is more efficient computationally. Also the basic advantage of LSTM which is the ability to keep in memory large text documents, does not hold here, because tweets supposed to be not too large text documents. The output states of the GRU are passing through four self-attentions like the one described above BIBREF9, because we are using one attention per category (see Fig. FIGREF7). Finally, a one-layer MLP having 128 nodes and ReLU as activation function computes the final score for each category. At this final stage we have avoided using a softmax function to decide the harassment type considering that the tweet is a harassment, otherwise we had to train our models taking into account only the harassment tweets and this might have been a problem as the dataset is not large enough.
+
+
+[PARA_ID=validation_1909.13104::S7::P0]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+In this subsection we are giving the details of the training process of our models. Moreover, we are describing the different models that we compare in our experiments.
+
+
+[PARA_ID=validation_1909.13104::S7::P1]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+Batch size which pertains to the amount of training samples to consider at a time for updating our network weights, is set to 32, because our dataset is not large and small batches might help to generalize better. Also, we set other hyperparameters as: epochs = 20, patience = 10. As early stopping criterion we choose the average AUC, because our dataset is imbalanced.
+
+
+[PARA_ID=validation_1909.13104::S7::P2]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+The training process is based on the optimization of the loss function mentioned below and it is carried out with the Adam optimizer BIBREF20, which is known for yielding quicker convergence. We set the learning rate equal to 0.001:
+
+
+[PARA_ID=validation_1909.13104::S7::P3]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+$L = \frac{1}{2}BCE(harassment) + \frac{1}{2}(\frac{1}{5}BCE(sexualH) + \frac{2}{5}BCE(indirectH)+\frac{2}{5}BCE(physicalH))$
+
+
+[PARA_ID=validation_1909.13104::S7::P4]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+where BCE is the binary cross-entropy loss function,
+
+
+[PARA_ID=validation_1909.13104::S7::P5]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+$BCE = -\frac{1}{n}\sum _{i=1}^{n}[y_{i}log(y^{^{\prime }}_{i}) + (1 - y_{i})log(1 - y^{^{\prime }}_{i}))]$
+
+
+[PARA_ID=validation_1909.13104::S7::P6]
+[SECTION=Experiments ::: Training Models]
+[ROLE=method]
+$i$ denotes the $i$th training sample, $y$ is the binary representation of true harassment label, and $y^{^{\prime }}$ is the predicted probability. In the loss function we have applied equal weight to both tasks. However, in the second task (type of harassment classification) we have applied higher weight in the categories that it is harder to predict due to the problem of the class imbalance between the training, validation and test sets respectively.
+
+
+[PARA_ID=validation_1909.13104::S8::P0]
+[SECTION=Experiments ::: Evaluation and Results]
+[ROLE=experiment]
+Each model produces four scores and each score is the probability that a tweet includes harassment language, indirect, physical and sexual harassment language respectively. For any tweet, we first check the score of the harassment language and if it is less than a specified threshold, then the harassment label is zero, so the other three labels are zero as well. If it is greater than or equal to that threshold, then the harassment label is one and the type of harassment is the one among these three having that has the greatest score (highest probability). We set this threshold equal to 0.33.
+
+
+[PARA_ID=validation_1909.13104::S8::P1]
+[SECTION=Experiments ::: Evaluation and Results]
+[ROLE=experiment]
+We compare eight different models in our experiments. Four of them have a Projected Layer (see Fig. FIGREF2), while the others do not have, and this is the only difference between these two groups of our models. So, we actually include four models in our experiments (having a projected layer or not). Firstly, LastStateRNN is the classic RNN model, where the last state passes through an MLP and then the LR Layer estimates the corresponding probability. In contrast, in the AvgRNN model we consider the average vector of all states that come out of the cells. The AttentionRNN model is the one that it has been presented in BIBREF9. Moreover, we introduce the MultiAttentionRNN model for the harassment language detection, which instead of one attention, it includes four attentions, one for each category.
+
+
+[PARA_ID=validation_1909.13104::S8::P2]
+[SECTION=Experiments ::: Evaluation and Results]
+[ROLE=experiment]
+We have evaluated our models considering the F1 Score, which is the harmonic mean of precision and recall. We have run ten times the experiment for each model and considered the average F1 Score. The results are mentioned in Table TABREF11. Considering F1 Macro the models that include the multi-attention mechanism outperform the others and particularly the one with the Projected Layer has the highest performance. In three out of four pairs of models, the ones with the Projected Layer achieved better performance, so in most cases the addition of the Projected Layer had a significant enhancement.
+
+
+[PARA_ID=validation_1909.13104::S9::P0]
+[SECTION=Conclusion - Future work]
+[ROLE=conclusion]
+We present an attention-based approach for the detection of harassment language in tweets and the detection of different types of harassment as well. Our approach is based on the Recurrent Neural Networks and particularly we are using a deep, classiﬁcation specific attention mechanism. Moreover, we present a comparison between different variations of this attention-based approach and a few baseline methods. According to the results of our experiments and considering the F1 Score, the multi-attention method having a projected layer, achieved the highest performance. Also, we tackled the problem of the imbalance between the training, validation and test sets performing the technique of back-translation.
+
+
+[PARA_ID=validation_1909.13104::S9::P1]
+[SECTION=Conclusion - Future work]
+[ROLE=conclusion]
+In the future, we would like to perform more experiments with this dataset applying different models using BERT BIBREF21. Also, we would like to apply the models presented in this work, in other datasets about hate speech in social media.
+
+
+[PARA_ID=validation_1909.13104::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1. Class distribution of the dataset.
+
+
+[PARA_ID=validation_1909.13104::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Fig. 1. Projection Layer
+
+
+[PARA_ID=validation_1909.13104::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Fig. 2. Attention mechanism, MLP with l Layers
+
+
+[PARA_ID=validation_1909.13104::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2. The results considering F1 Score.
+
+
+[PARA_ID=validation_1909.13104::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 3-Table1-1.png
+
+
+[PARA_ID=validation_1909.13104::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Figure1-1.png
+
+
+[PARA_ID=validation_1909.13104::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Figure2-1.png
+
+
+[PARA_ID=validation_1909.13104::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 7-Table2-1.png

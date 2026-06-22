@@ -1,0 +1,7 @@
+{
+  "paper_id": "validation_1801.07887",
+  "split": "validation",
+  "title": "Impact of Batch Size on Stopping Active Learning for Text Classification",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\validation\\100.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\validation_1801.07887.txt"
+}

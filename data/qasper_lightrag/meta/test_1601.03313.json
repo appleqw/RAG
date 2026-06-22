@@ -1,0 +1,7 @@
+{
+  "paper_id": "test_1601.03313",
+  "split": "test",
+  "title": "Political Speech Generation",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\test\\102.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\test_1601.03313.txt"
+}

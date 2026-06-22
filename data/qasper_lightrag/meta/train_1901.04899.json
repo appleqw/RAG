@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1901.04899",
+  "split": "train",
+  "title": "Conversational Intent Understanding for Passengers in Autonomous Vehicles",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\151.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1901.04899.txt"
+}

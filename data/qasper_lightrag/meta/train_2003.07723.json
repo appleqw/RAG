@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2003.07723",
+  "split": "train",
+  "title": "PO-EMO: Conceptualization, Annotation, and Modeling of Aesthetic Emotions in German and English Poetry",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\1.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2003.07723.txt"
+}

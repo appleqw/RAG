@@ -1,0 +1,394 @@
+[PARA_ID=train_2004.03034::TITLE]
+[SECTION=Title]
+[ROLE=title]
+The Role of Pragmatic and Discourse Context in Determining Argument Impact
+
+
+[PARA_ID=train_2004.03034::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+Research in the social sciences and psychology has shown that the persuasiveness of an argument depends not only the language employed, but also on attributes of the source/communicator, the audience, and the appropriateness and strength of the argument's claims given the pragmatic and discourse context of the argument. Among these characteristics of persuasive arguments, prior work in NLP does not explicitly investigate the effect of the pragmatic and discourse context when determining argument quality. This paper presents a new dataset to initiate the study of this aspect of argumentation: it consists of a diverse collection of arguments covering 741 controversial topics and comprising over 47,000 claims. We further propose predictive models that incorporate the pragmatic and discourse context of argumentative claims and show that they outperform models that rely only on claim-specific linguistic features for predicting the perceived impact of individual claims within a particular line of argument.
+
+
+[PARA_ID=train_2004.03034::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+Previous work in the social sciences and psychology has shown that the impact and persuasive power of an argument depends not only on the language employed, but also on the credibility and character of the communicator (i.e. ethos) BIBREF0, BIBREF1, BIBREF2; the traits and prior beliefs of the audience BIBREF3, BIBREF4, BIBREF5, BIBREF6; and the pragmatic context in which the argument is presented (i.e. kairos) BIBREF7, BIBREF8.
+
+
+[PARA_ID=train_2004.03034::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Research in Natural Language Processing (NLP) has only partially corroborated these findings. One very influential line of work, for example, develops computational methods to automatically determine the linguistic characteristics of persuasive arguments BIBREF9, BIBREF10, BIBREF11, but it does so without controlling for the audience, the communicator or the pragmatic context.
+
+
+[PARA_ID=train_2004.03034::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+Very recent work, on the other hand, shows that attributes of both the audience and the communicator constitute important cues for determining argument strength BIBREF12, BIBREF13. They further show that audience and communicator attributes can influence the relative importance of linguistic features for predicting the persuasiveness of an argument. These results confirm previous findings in the social sciences that show a person's perception of an argument can be influenced by his background and personality traits.
+
+
+[PARA_ID=train_2004.03034::S0::P3]
+[SECTION=Introduction]
+[ROLE=introduction]
+To the best of our knowledge, however, no NLP studies explicitly investigate the role of kairos — a component of pragmatic context that refers to the context-dependent “timeliness" and “appropriateness" of an argument and its claims within an argumentative discourse — in argument quality prediction. Among the many social science studies of attitude change, the order in which argumentative claims are shared with the audience has been studied extensively: 10.1086/209393, for example, summarize studies showing that the argument-related claims a person is exposed to beforehand can affect his perception of an alternative argument in complex ways. article-3 similarly find that changes in an argument's context can have a big impact on the audience's perception of the argument.
+
+
+[PARA_ID=train_2004.03034::S0::P4]
+[SECTION=Introduction]
+[ROLE=introduction]
+Some recent studies in NLP have investigated the effect of interactions on the overall persuasive power of posts in social media BIBREF10, BIBREF14. However, in social media not all posts have to express arguments or stay on topic BIBREF15, and qualitative evaluation of the posts can be influenced by many other factors such as interactions between the individuals BIBREF16. Therefore, it is difficult to measure the effect of argumentative pragmatic context alone in argument quality prediction without the effect of these confounding factors using the datasets and models currently available in this line of research.
+
+
+[PARA_ID=train_2004.03034::S0::P5]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper, we study the role of kairos on argument quality prediction by examining the individual claims of an argument for their timeliness and appropriateness in the context of a particular line of argument. We define kairos as the sequence of argumentative text (e.g. claims) along a particular line of argumentative reasoning.
+
+
+[PARA_ID=train_2004.03034::S0::P6]
+[SECTION=Introduction]
+[ROLE=introduction]
+To start, we present a dataset extracted from kialo.com of over 47,000 claims that are part of a diverse collection of arguments on 741 controversial topics. The structure of the website dictates that each argument must present a supporting or opposing claim for its parent claim, and stay within the topic of the main thesis. Rather than being posts on a social media platform, these are community-curated claims. Furthermore, for each presented claim, the audience votes on its impact within the given line of reasoning. Critically then, the dataset includes the argument context for each claim, allowing us to investigate the characteristics associated with impactful arguments.
+
+
+[PARA_ID=train_2004.03034::S0::P7]
+[SECTION=Introduction]
+[ROLE=introduction]
+With the dataset in hand, we propose the task of studying the characteristics of impactful claims by (1) taking the argument context into account, (2) studying the extent to which this context is important, and (3) determining the representation of context that is more effective. To the best of our knowledge, ours is the first dataset that includes claims with both impact votes and the corresponding context of the argument.
+
+
+[PARA_ID=train_2004.03034::S1::P0]
+[SECTION=Related Work]
+[ROLE=background]
+Recent studies in computational argumentation have mainly focused on the tasks of identifying the structure of the arguments such as argument structure parsing BIBREF17, BIBREF18, and argument component classification BIBREF19, BIBREF20. More recently, there is an increased research interest to develop computational methods that can automatically evaluate qualitative characteristic of arguments, such as their impact and persuasive power BIBREF9, BIBREF10, BIBREF21, BIBREF22, BIBREF23, BIBREF24, BIBREF25, BIBREF26, BIBREF27, BIBREF28. Consistent with findings in the social sciences and psychology, some of the work in NLP has shown that the impact and persuasive power of the arguments are not simply related to the linguistic characteristics of the language, but also on characteristics the source (ethos) BIBREF16 and the audience BIBREF12, BIBREF13. These studies suggest that perception of the arguments can be influenced by the credibility of the source, and the background of the audience.
+
+
+[PARA_ID=train_2004.03034::S1::P1]
+[SECTION=Related Work]
+[ROLE=background]
+It has also been shown, in social science studies, that kairos, which refers to the “timeliness” and “appropropriateness” of arguments and claims, is important to consider in studies of argument impact and persuasiveness BIBREF7, BIBREF8. One recent study in NLP has investigated the role of argument sequencing in argument persuasion looking at BIBREF14 Change My View, which is a social media platform where users post their views, and challenge other users to present arguments in an attempt to change their them. However, as stated in BIBREF15 many posts on social media platforms either do not express an argument, or diverge from the main topic of conversation. Therefore, it is difficult to measure the effect of pragmatic context in argument impact and persuasion, without confounding factors from using noisy social media data. In contrast, we provide a dataset of claims along with their structured argument path, which only consists of claims and corresponds to a particular line of reasoning for the given controversial topic. This structure enables us to study the characteristics of impactful claims, accounting for the effect of the pragmatic context.
+
+
+[PARA_ID=train_2004.03034::S1::P2]
+[SECTION=Related Work]
+[ROLE=background]
+Consistent with previous findings in the social sciences, we find that incorporating pragmatic and discourse context is important in computational studies of persuasion, as predictive models that with the context representation outperform models that only incorporate claim-specific linguistic features, in predicting the impact of a claim. Such a system that can predict the impact of a claim given an argumentative discourse, for example, could potentially be employed by argument retrieval and generation models which aims to pick or generate the most appropriate possible claim given the discourse.
+
+
+[PARA_ID=train_2004.03034::S2::P0]
+[SECTION=Dataset]
+[ROLE=dataset]
+Claims and impact votes. We collected 47,219 claims from kialo.com for 741 controversial topics and their corresponding impact votes. Impact votes are provided by the users of the platform to evaluate how impactful a particular claim is. Users can pick one of 5 possible impact labels for a particular claim: no impact, low impact, medium impact, high impact and very high impact. While evaluating the impact of a claim, users have access to the full argument context and therefore, they can assess how impactful a claim is in the given context of an argument. An interesting observation is that, in this dataset, the same claim can have different impact labels depending on the context in which it is presented.
+
+
+[PARA_ID=train_2004.03034::S2::P1]
+[SECTION=Dataset]
+[ROLE=dataset]
+Figure FIGREF1 shows a partial argument tree for the argument thesis “Physical torture of prisoners is an acceptable interrogation tool.”. Each node in the argument tree corresponds to a claim, and these argument trees are constructed and edited collaboratively by the users of the platform.
+
+
+[PARA_ID=train_2004.03034::S2::P2]
+[SECTION=Dataset]
+[ROLE=dataset]
+Except the thesis, every claim in the argument tree either opposes or supports its parent claim. Each path from the root to leaf nodes corresponds to an argument path which represents a particular line of reasoning on the given controversial topic.
+
+
+[PARA_ID=train_2004.03034::S2::P3]
+[SECTION=Dataset]
+[ROLE=dataset]
+Moreover, each claim has impact votes assigned by the users of the platform. The impact votes evaluate how impactful a claim is within its context, which consists of its predecessor claims from the thesis of the tree. For example, claim O1 “It is morally wrong to harm a defenseless person” is an opposing claim for the thesis and it is an impactful claim since most of its impact votes belong to the category of very high impact. However, claim S3 “It is illegitimate for state actors to harm someone without the process” is a supporting claim for its parent O1 and it is a less impactful claim since most of the impact votes belong to the no impact and low impact categories.
+
+
+[PARA_ID=train_2004.03034::S2::P4]
+[SECTION=Dataset]
+[ROLE=dataset]
+Distribution of impact votes. The distribution of claims with the given range of number of impact votes are shown in Table TABREF5. There are 19,512 claims in total with 3 or more votes. Out of the claims with 3 or more votes, majority of them have 5 or more votes. We limit our study to the claims with at least 5 votes to have a more reliable assignment for the accumulated impact label for each claim.
+
+
+[PARA_ID=train_2004.03034::S2::P5]
+[SECTION=Dataset]
+[ROLE=dataset]
+Impact label statistics. Table TABREF7 shows the distribution of the number of votes for each of the impact categories. The claims have $241,884$ total votes. The majority of the impact votes belong to medium impact category. We observe that users assign more high impact and very high impact votes than low impact and no impact votes respectively. When we restrict the claims to the ones with at least 5 impact votes, we have $213,277$ votes in total.
+
+
+[PARA_ID=train_2004.03034::S2::P6]
+[SECTION=Dataset]
+[ROLE=dataset]
+Agreement for the impact votes. To determine the agreement in assigning the impact label for a particular claim, for each claim, we compute the percentage of the votes that are the same as the majority impact vote for that claim. Let $c_{i}$ denote the count of the claims with the class labels C=[no impact, low impact, medium impact, high impact, very high impact] for the impact label $l$ at index $i$.
+
+
+[PARA_ID=train_2004.03034::S2::P7]
+[SECTION=Dataset]
+[ROLE=dataset]
+For example, for claim S1 in Figure FIGREF1, the agreement score is $100 * \frac{30}{90}\%=33.33\%$ since the majority class (no impact) has 30 votes and there are 90 impact votes in total for this particular claim. We compute the agreement score for the cases where (1) we treat each impact label separately (5-class case) and (2) we combine the classes high impact and very high impact into a one class: impactful and no impact and low impact into a one class: not impactful (3-class case).
+
+
+[PARA_ID=train_2004.03034::S2::P8]
+[SECTION=Dataset]
+[ROLE=dataset]
+Table TABREF6 shows the number of claims with the given agreement score thresholds when we include the claims with at least 5 votes. We see that when we combine the low impact and high impact classes, there are more claims with high agreement score. This may imply that distinguishing between no impact-low impact and high impact-very high impact classes is difficult. To decrease the sparsity issue, in our experiments, we use 3-class representation for the impact labels. Moreover, to have a more reliable assignment of impact labels, we consider only the claims with have more than 60% agreement.
+
+
+[PARA_ID=train_2004.03034::S2::P9]
+[SECTION=Dataset]
+[ROLE=dataset]
+Context. In an argument tree, the claims from the thesis node (root) to each leaf node, form an argument path. This argument path represents a particular line of reasoning for the given thesis. Similarly, for each claim, all the claims along the path from the thesis to the claim, represent the context for the claim. For example, in Figure FIGREF1, the context for O1 consists of only the thesis, whereas the context for S3 consists of both the thesis and O1 since S3 is provided to support the claim O1 which is an opposing claim for the thesis.
+
+
+[PARA_ID=train_2004.03034::S2::P10]
+[SECTION=Dataset]
+[ROLE=dataset]
+The claims are not constructed independently from their context since they are written in consideration with the line of reasoning so far. In most cases, each claim elaborates on the point made by its parent and presents cases to support or oppose the parent claim's points. Similarly, when users evaluate the impact of a claim, they consider if the claim is timely and appropriate given its context. There are cases in the dataset where the same claim has different impact labels, when presented within a different context. Therefore, we claim that it is not sufficient to only study the linguistic characteristic of a claim to determine its impact, but it is also necessary to consider its context in determining the impact.
+
+
+[PARA_ID=train_2004.03034::S2::P11]
+[SECTION=Dataset]
+[ROLE=dataset]
+Context length ($\text{C}_{l}$) for a particular claim C is defined by number of claims included in the argument path starting from the thesis until the claim C. For example, in Figure FIGREF1, the context length for O1 and S3 are 1 and 2 respectively. Table TABREF8 shows number of claims with the given range of context length for the claims with more than 5 votes and $60\%$ agreement score. We observe that more than half of these claims have 3 or higher context length.
+
+
+[PARA_ID=train_2004.03034::S3::P0]
+[SECTION=Methodology ::: Hypothesis and Task Description]
+[ROLE=method]
+Similar to prior work, our aim is to understand the characteristics of impactful claims in argumentation. However, we hypothesize that the qualitative characteristics of arguments is not independent of the context in which they are presented. To understand the relationship between argument context and the impact of a claim, we aim to incorporate the context along with the claim itself in our predictive models.
+
+
+[PARA_ID=train_2004.03034::S3::P1]
+[SECTION=Methodology ::: Hypothesis and Task Description]
+[ROLE=method]
+Prediction task. Given a claim, we want to predict the impact label that is assigned to it by the users: not impactful, medium impact, or impactful.
+
+
+[PARA_ID=train_2004.03034::S3::P2]
+[SECTION=Methodology ::: Hypothesis and Task Description]
+[ROLE=method]
+Preprocessing. We restrict our study to claims with at least 5 or more votes and greater than $60\%$ agreement, to have a reliable impact label assignment. We have $7,386$ claims in the dataset satisfying these constraints. We see that the impact class impacful is the majority class since around $58\%$ of the claims belong to this category.
+
+
+[PARA_ID=train_2004.03034::S3::P3]
+[SECTION=Methodology ::: Hypothesis and Task Description]
+[ROLE=method]
+For our experiments, we split our data to train (70%), validation (15%) and test (15%) sets.
+
+
+[PARA_ID=train_2004.03034::S4::P0]
+[SECTION=Methodology ::: Baseline Models ::: Majority]
+[ROLE=method]
+The majority baseline assigns the most common label of the training examples (high impact) to every test example.
+
+
+[PARA_ID=train_2004.03034::S5::P0]
+[SECTION=Methodology ::: Baseline Models ::: SVM with RBF kernel]
+[ROLE=method]
+Similar to BIBREF9, we experiment with SVM with RBF kernel, with features that represent (1) the simple characteristics of the argument tree and (2) the linguistic characteristics of the claim.
+
+
+[PARA_ID=train_2004.03034::S5::P1]
+[SECTION=Methodology ::: Baseline Models ::: SVM with RBF kernel]
+[ROLE=method]
+The features that represent the simple characteristics of the claim's argument tree include the distance and similarity of the claim to the thesis, the similarity of a claim with its parent, and the impact votes of the claim's parent claim. We encode the similarity of a claim to its parent and the thesis claim with the cosine similarity of their tf-idf vectors. The distance and similarity metrics aim to model whether claims which are more similar (i.e. potentially more topically relevant) to their parent claim or the thesis claim, are more impactful.
+
+
+[PARA_ID=train_2004.03034::S5::P2]
+[SECTION=Methodology ::: Baseline Models ::: SVM with RBF kernel]
+[ROLE=method]
+We encode the quality of the parent claim as the number of votes for each impact class, and incorporate it as a feature to understand if it is more likely for a claim to impactful given an impactful parent claim.
+
+
+[PARA_ID=train_2004.03034::S5::P3]
+[SECTION=Methodology ::: Baseline Models ::: SVM with RBF kernel]
+[ROLE=method]
+Linguistic features. To represent each claim, we extracted the linguistic features proposed by BIBREF9 such as tf-idf scores for unigrams and bigrams, ratio of quotation marks, exclamation marks, modal verbs, stop words, type-token ratio, hedging BIBREF29, named entity types, POS n-grams, sentiment BIBREF30 and subjectivity scores BIBREF31, spell-checking, readibility features such as Coleman-Liau BIBREF32, Flesch BIBREF33, argument lexicon features BIBREF34 and surface features such as word lengths, sentence lengths, word types, and number of complex words.
+
+
+[PARA_ID=train_2004.03034::S6::P0]
+[SECTION=Methodology ::: Baseline Models ::: FastText]
+[ROLE=method]
+joulin-etal-2017-bag introduced a simple, yet effective baseline for text classification, which they show to be competitive with deep learning classifiers in terms of accuracy. Their method represents a sequence of text as a bag of n-grams, and each n-gram is passed through a look-up table to get its dense vector representation. The overall sequence representation is simply an average over the dense representations of the bag of n-grams, and is fed into a linear classifier to predict the label. We use the code released by joulin-etal-2017-bag to train a classifier for argument impact prediction, based on the claim text.
+
+
+[PARA_ID=train_2004.03034::S7::P0]
+[SECTION=Methodology ::: Baseline Models ::: BiLSTM with Attention]
+[ROLE=method]
+Another effective baseline BIBREF35, BIBREF36 for text classification consists of encoding the text sequence using a bidirectional Long Short Term Memory (LSTM) BIBREF37, to get the token representations in context, and then attending BIBREF38 over the tokens to get the sequence representation. For the query vector for attention, we use a learned context vector, similar to yang-etal-2016-hierarchical. We picked our hyperparameters based on performance on the validation set, and report our results for the best set of hyperparameters. We initialized our word embeddings with glove vectors BIBREF39 pre-trained on Wikipedia + Gigaword, and used the Adam optimizer BIBREF40 with its default settings.
+
+
+[PARA_ID=train_2004.03034::S8::P0]
+[SECTION=Methodology ::: Fine-tuned BERT model]
+[ROLE=method]
+devlin2018bert fine-tuned a pre-trained deep bi-directional transformer language model (which they call BERT), by adding a simple classification layer on top, and achieved state of the art results across a variety of NLP tasks. We employ their pre-trained language models for our task and compare it to our baseline models. For all the architectures described below, we finetune for 10 epochs, with a learning rate of 2e-5. We employ an early stopping procedure based on the model performance on a validation set.
+
+
+[PARA_ID=train_2004.03034::S9::P0]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Claim with no context]
+[ROLE=method]
+In this setting, we attempt to classify the impact of the claim, based on the text of the claim only. We follow the fine-tuning procedure for sequence classification detailed in BIBREF41, and input the claim text as a sequence of tokens preceded by the special [CLS] token and followed by the special [SEP] token. We add a classification layer on top of the BERT encoder, to which we pass the representation of the [CLS] token, and fine-tune this for argument impact prediction.
+
+
+[PARA_ID=train_2004.03034::S10::P0]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Claim with parent representation]
+[ROLE=method]
+In this setting, we use the parent claim's text, in addition to the target claim text, in order to classify the impact of the target claim. We treat this as a sequence pair classification task, and combine both the target claim and parent claim as a single sequence of tokens, separated by the special separator [SEP]. We then follow the same procedure above, for fine-tuning.
+
+
+[PARA_ID=train_2004.03034::S11::P0]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+In this setting, we consider incorporating a larger context from the discourse, in order to assess the impact of a claim. In particular, we consider up to four previous claims in the discourse (for a total context length of 5). We attempt to incorporate larger context into the BERT model in three different ways.
+
+
+[PARA_ID=train_2004.03034::S11::P1]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+Flat representation of the path. The first, simple approach is to represent the entire path (claim + context) as a single sequence, where each of the claims is separated by the [SEP] token. BERT was trained on sequence pairs, and therefore the pre-trained encoders only have two segment embeddings BIBREF41. So to fit multiple sequences into this framework, we indicate all tokens of the target claim as belonging to segment A and the tokens for all the claims in the discourse context as belonging to segment B. This way of representing the input, requires no additional changes to the architecture or retraining, and we can just finetune in a similar manner as above. We refer to this representation of the context as a flat representation, and denote the model as $\text{Context}_{f}(i)$, where $i$ indicates the length of the context that is incorporated into the model.
+
+
+[PARA_ID=train_2004.03034::S11::P2]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+Attention over context. Recent work in incorporating argument sequence in predicting persuasiveness BIBREF14 has shown that hierarchical representations are effective in representing context. Similarly, we consider hierarchical representations for representing the discourse. We first encode each claim using the pre-trained BERT model as the claim encoder, and use the representation of the [CLS] token as claim representation. We then employ dot-product attention BIBREF38, to get a weighted representation for the context. We use a learned context vector as the query, for computing attention scores, similar to yang-etal-2016-hierarchical. The attention score $\alpha _c$ is computed as shown below:
+
+
+[PARA_ID=train_2004.03034::S11::P3]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+Where $V_c$ is the claim representation that was computed with the BERT encoder as described above, $V_l$ is the learned context vector that is used for computing attention scores, and $D$ is the set of claims in the discourse. After computing the attention scores, the final context representation $v_d$ is computed as follows:
+
+
+[PARA_ID=train_2004.03034::S11::P4]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+We then concatenate the context representation with the target claim representation $[V_d, V_r]$ and pass it to the classification layer to predict the quality. We denote this model as $\text{Context}_{a}(i)$.
+
+
+[PARA_ID=train_2004.03034::S11::P5]
+[SECTION=Methodology ::: Fine-tuned BERT model ::: Incorporating larger context]
+[ROLE=method]
+GRU to encode context Similar to the approach above, we consider a hierarchical representation for representing the context. We compute the claim representations, as detailed above, and we then feed the discourse claims' representations (in sequence) into a bidirectional Gated Recurrent Unit (GRU) BIBREF42, to compute the context representation. We concatenate this with the target claim representation and use this to predict the claim impact. We denote this model as $\text{Context}_{gru}(i)$.
+
+
+[PARA_ID=train_2004.03034::S12::P0]
+[SECTION=Results and Analysis]
+[ROLE=result]
+Table TABREF21 shows the macro precision, recall and F1 scores for the baselines as well as the BERT models with and without context representations.
+
+
+[PARA_ID=train_2004.03034::S12::P1]
+[SECTION=Results and Analysis]
+[ROLE=result]
+We see that parent quality is a simple yet effective feature and SVM model with this feature can achieve significantly higher ($p<0.001$) F1 score ($46.61\%$) than distance from the thesis and linguistic features. Claims with higher impact parents are more likely to be have higher impact. Similarity with the parent and thesis is not significantly better than the majority baseline. Although the BiLSTM model with attention and FastText baselines performs better than the SVM with distance from the thesis and linguistic features, it has similar performance to the parent quality baseline.
+
+
+[PARA_ID=train_2004.03034::S12::P2]
+[SECTION=Results and Analysis]
+[ROLE=result]
+We find that the BERT model with claim only representation performs significantly better ($p<0.001$) than the baseline models. Incorporating the parent representation only along with the claim representation does not give significant improvement over representing the claim only. However, incorporating the flat representation of the larger context along with the claim representation consistently achieves significantly better ($p<0.001$) performance than the claim representation alone. Similarly, attention representation over the context with the learned query vector achieves significantly better performance then the claim representation only ($p<0.05$).
+
+
+[PARA_ID=train_2004.03034::S12::P3]
+[SECTION=Results and Analysis]
+[ROLE=result]
+We find that the flat representation of the context achieves the highest F1 score. It may be more difficult for the models with a larger number of parameters to perform better than the flat representation since the dataset is small. We also observe that modeling 3 claims on the argument path before the target claim achieves the best F1 score ($55.98\%$).
+
+
+[PARA_ID=train_2004.03034::S12::P4]
+[SECTION=Results and Analysis]
+[ROLE=result]
+To understand for what kinds of claims the best performing contextual model is more effective, we evaluate the BERT model with flat context representation for claims with context length values 1, 2, 3 and 4 separately. Table TABREF26 shows the F1 score of the BERT model without context and with flat context representation with different lengths of context. For the claims with context length 1, adding $\text{Context}_{f}(3)$ and $\text{Context}_{f}(4)$ representation along with the claim achieves significantly better $(p<0.05)$ F1 score than modeling the claim only. Similarly for the claims with context length 3 and 4, $\text{Context}_{f}(4)$ and $\text{Context}_{f}(3)$ perform significantly better than BERT with claim only ($(p<0.05)$ and $(p<0.01)$ respectively). We see that models with larger context are helpful even for claims which have limited context (e.g. $\text{C}_{l}=1$). This may suggest that when we train the models with larger context, they learn how to represent the claims and their context better.
+
+
+[PARA_ID=train_2004.03034::S13::P0]
+[SECTION=Conclusion]
+[ROLE=conclusion]
+In this paper, we present a dataset of claims with their corresponding impact votes, and investigate the role of argumentative discourse context in argument impact classification. We experiment with various models to represent the claims and their context and find that incorporating the context information gives significant improvement in predicting argument impact. In our study, we find that flat representation of the context gives the best improvement in the performance and our analysis indicates that the contextual models perform better even for the claims with limited context.
+
+
+[PARA_ID=train_2004.03034::S14::P0]
+[SECTION=Acknowledgements]
+[ROLE=other]
+This work was supported in part by NSF grants IIS-1815455 and SES-1741441. The views and conclusions contained herein are those of the authors and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of NSF or the U.S. Government.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Figure 1: Example partial argument tree with claims and corresponding impact votes for the thesis “PHYSICAL TORTURE OF PRISONERS IS AN ACCEPTABLE INTERROGATION TOOL.”.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: Number of claims for the given range of number of votes. There are 19,512 claims in the dataset with 3 or more votes. Out of the claims with 3 or more votes, majority of them have 5 or more votes.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: Number of claims, with at least 5 votes, above the given threshold of agreement percentage for 3-class and 5-class cases. When we combine the low impact and high impact classes, there are more claims with high agreement score.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: Number of votes for the given impact label. There are 241, 884 total votes and majority of them belongs to the category MEDIUM IMPACT.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 4: Number of claims for the given range of context length, for claims with more than 5 votes and an agreement score greater than 60%.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 5: Results for the baselines and the BERT models with and without the context. Best performing model is BERT with the representation of previous 3 claims in the path along with the claim representation itself. We run the models 5 times and we report the mean and standard deviation.
+
+
+[PARA_ID=train_2004.03034::FLOAT::caption_6]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 6: F1 scores of each model for the claims with various context length values.
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 3-Figure1-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Table1-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table2-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table3-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table4-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 7-Table5-1.png
+
+
+[PARA_ID=train_2004.03034::FLOAT::file_6]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 8-Table6-1.png

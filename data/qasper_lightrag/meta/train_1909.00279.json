@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1909.00279",
+  "split": "train",
+  "title": "Generating Classical Chinese Poems from Vernacular Chinese",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\112.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1909.00279.txt"
+}

@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2001.07209",
+  "split": "train",
+  "title": "Text-based inference of moral sentiment change",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\110.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2001.07209.txt"
+}

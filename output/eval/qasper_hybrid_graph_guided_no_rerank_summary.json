@@ -1,0 +1,23 @@
+{
+  "exact_match": 0.09,
+  "answer_f1": 0.2610872076912602,
+  "rouge_l": 0.244253181851685,
+  "bertscore_f1": -1.0,
+  "yes_no_accuracy": 0.5510204081632653,
+  "evidence_precision": 0.3886792452830186,
+  "evidence_recall": 0.5411171009284217,
+  "evidence_f1": 0.4180339474341685,
+  "recall_at_5": 0.5411171009284217,
+  "precision_at_5": 0.3886792452830186,
+  "mrr": 0.560377358490566,
+  "ndcg_at_5": 0.6160842195777698,
+  "citation_precision": 0.3886792452830186,
+  "citation_recall": 0.5411171009284217,
+  "unanswerable_accuracy": 0.7419354838709677,
+  "faithfulness": 0.9591836734693877,
+  "supported_claim_ratio": 0.9591836734693877,
+  "hallucination_rate": 0.04081632653061224,
+  "num_samples": 300,
+  "num_errors": 0,
+  "num_no_context": 0
+}

@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2003.12218",
+  "split": "train",
+  "title": "Comprehensive Named Entity Recognition on CORD-19 with Distant or Weak Supervision",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\12.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2003.12218.txt"
+}

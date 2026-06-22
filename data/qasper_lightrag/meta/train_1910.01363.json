@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1910.01363",
+  "split": "train",
+  "title": "Mapping (Dis-)Information Flow about the MH17 Plane Crash",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\150.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1910.01363.txt"
+}

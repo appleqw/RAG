@@ -1,0 +1,7 @@
+{
+  "paper_id": "validation_2002.03407",
+  "split": "validation",
+  "title": "Abstractive Summarization for Low Resource Data using Domain Transfer and Data Synthesis",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\validation\\10.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\validation_2002.03407.txt"
+}

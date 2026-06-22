@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1904.09678",
+  "split": "train",
+  "title": "UniSent: Universal Adaptable Sentiment Lexica for 1000+ Languages",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\13.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1904.09678.txt"
+}

@@ -1,0 +1,418 @@
+[PARA_ID=train_1909.00694::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Minimally Supervised Learning of Affective Events Using Discourse Relations
+
+
+[PARA_ID=train_1909.00694::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+Recognizing affective events that trigger positive or negative sentiment has a wide range of natural language processing applications but remains a challenging problem mainly because the polarity of an event is not necessarily predictable from its constituent words. In this paper, we propose to propagate affective polarity using discourse relations. Our method is simple and only requires a very small seed lexicon and a large raw corpus. Our experiments using Japanese data show that our method learns affective events effectively without manually labeled data. It also improves supervised learning results when labeled data are small.
+
+
+[PARA_ID=train_1909.00694::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+Affective events BIBREF0 are events that typically affect people in positive or negative ways. For example, getting money and playing sports are usually positive to the experiencers; catching cold and losing one's wallet are negative. Understanding affective events is important to various natural language processing (NLP) applications such as dialogue systems BIBREF1, question-answering systems BIBREF2, and humor recognition BIBREF3. In this paper, we work on recognizing the polarity of an affective event that is represented by a score ranging from $-1$ (negative) to 1 (positive).
+
+
+[PARA_ID=train_1909.00694::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Learning affective events is challenging because, as the examples above suggest, the polarity of an event is not necessarily predictable from its constituent words. Combined with the unbounded combinatorial nature of language, the non-compositionality of affective polarity entails the need for large amounts of world knowledge, which can hardly be learned from small annotated data.
+
+
+[PARA_ID=train_1909.00694::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper, we propose a simple and effective method for learning affective events that only requires a very small seed lexicon and a large raw corpus. As illustrated in Figure FIGREF1, our key idea is that we can exploit discourse relations BIBREF4 to efficiently propagate polarity from seed predicates that directly report one's emotions (e.g., “to be glad” is positive). Suppose that events $x_1$ are $x_2$ are in the discourse relation of Cause (i.e., $x_1$ causes $x_2$). If the seed lexicon suggests $x_2$ is positive, $x_1$ is also likely to be positive because it triggers the positive emotion. The fact that $x_2$ is known to be negative indicates the negative polarity of $x_1$. Similarly, if $x_1$ and $x_2$ are in the discourse relation of Concession (i.e., $x_2$ in spite of $x_1$), the reverse of $x_2$'s polarity can be propagated to $x_1$. Even if $x_2$'s polarity is not known in advance, we can exploit the tendency of $x_1$ and $x_2$ to be of the same polarity (for Cause) or of the reverse polarity (for Concession) although the heuristic is not exempt from counterexamples. We transform this idea into objective functions and train neural network models that predict the polarity of a given event.
+
+
+[PARA_ID=train_1909.00694::S0::P3]
+[SECTION=Introduction]
+[ROLE=introduction]
+We trained the models using a Japanese web corpus. Given the minimum amount of supervision, they performed well. In addition, the combination of annotated and unannotated data yielded a gain over a purely supervised baseline when labeled data were small.
+
+
+[PARA_ID=train_1909.00694::S1::P0]
+[SECTION=Related Work]
+[ROLE=background]
+Learning affective events is closely related to sentiment analysis. Whereas sentiment analysis usually focuses on the polarity of what are described (e.g., movies), we work on how people are typically affected by events. In sentiment analysis, much attention has been paid to compositionality. Word-level polarity BIBREF5, BIBREF6, BIBREF7 and the roles of negation and intensification BIBREF8, BIBREF6, BIBREF9 are among the most important topics. In contrast, we are more interested in recognizing the sentiment polarity of an event that pertains to commonsense knowledge (e.g., getting money and catching cold).
+
+
+[PARA_ID=train_1909.00694::S1::P1]
+[SECTION=Related Work]
+[ROLE=background]
+Label propagation from seed instances is a common approach to inducing sentiment polarities. While BIBREF5 and BIBREF10 worked on word- and phrase-level polarities, BIBREF0 dealt with event-level polarities. BIBREF5 and BIBREF10 linked instances using co-occurrence information and/or phrase-level coordinations (e.g., “$A$ and $B$” and “$A$ but $B$”). We shift our scope to event pairs that are more complex than phrase pairs, and consequently exploit discourse connectives as event-level counterparts of phrase-level conjunctions.
+
+
+[PARA_ID=train_1909.00694::S1::P2]
+[SECTION=Related Work]
+[ROLE=background]
+BIBREF0 constructed a network of events using word embedding-derived similarities. Compared with this method, our discourse relation-based linking of events is much simpler and more intuitive.
+
+
+[PARA_ID=train_1909.00694::S1::P3]
+[SECTION=Related Work]
+[ROLE=background]
+Some previous studies made use of document structure to understand the sentiment. BIBREF11 proposed a sentiment-specific pre-training strategy using unlabeled dialog data (tweet-reply pairs). BIBREF12 proposed a method of building a polarity-tagged corpus (ACP Corpus). They automatically gathered sentences that had positive or negative opinions utilizing HTML layout structures in addition to linguistic patterns. Our method depends only on raw texts and thus has wider applicability.
+
+
+[PARA_ID=train_1909.00694::S3::P1]
+[SECTION=Proposed Method ::: Polarity Function]
+[ROLE=method]
+Our goal is to learn the polarity function $p(x)$, which predicts the sentiment polarity score of an event $x$. We approximate $p(x)$ by a neural network with the following form:
+
+
+[PARA_ID=train_1909.00694::S3::P2]
+[SECTION=Proposed Method ::: Polarity Function]
+[ROLE=method]
+${\rm Encoder}$ outputs a vector representation of the event $x$. ${\rm Linear}$ is a fully-connected layer and transforms the representation into a scalar. ${\rm tanh}$ is the hyperbolic tangent and transforms the scalar into a score ranging from $-1$ to 1. In Section SECREF21, we consider two specific implementations of ${\rm Encoder}$.
+
+
+[PARA_ID=train_1909.00694::S4::P0]
+[SECTION=Proposed Method ::: Discourse Relation-Based Event Pairs]
+[ROLE=method]
+Our method requires a very small seed lexicon and a large raw corpus. We assume that we can automatically extract discourse-tagged event pairs, $(x_{i1}, x_{i2})$ ($i=1, \cdots $) from the raw corpus. We refer to $x_{i1}$ and $x_{i2}$ as former and latter events, respectively. As shown in Figure FIGREF1, we limit our scope to two discourse relations: Cause and Concession.
+
+
+[PARA_ID=train_1909.00694::S4::P1]
+[SECTION=Proposed Method ::: Discourse Relation-Based Event Pairs]
+[ROLE=method]
+The seed lexicon consists of positive and negative predicates. If the predicate of an extracted event is in the seed lexicon and does not involve complex phenomena like negation, we assign the corresponding polarity score ($+1$ for positive events and $-1$ for negative events) to the event. We expect the model to automatically learn complex phenomena through label propagation. Based on the availability of scores and the types of discourse relations, we classify the extracted event pairs into the following three types.
+
+
+[PARA_ID=train_1909.00694::S5::P0]
+[SECTION=Proposed Method ::: Discourse Relation-Based Event Pairs ::: AL (Automatically Labeled Pairs)]
+[ROLE=method]
+The seed lexicon matches (1) the latter event but (2) not the former event, and (3) their discourse relation type is Cause or Concession. If the discourse relation type is Cause, the former event is given the same score as the latter. Likewise, if the discourse relation type is Concession, the former event is given the opposite of the latter's score. They are used as reference scores during training.
+
+
+[PARA_ID=train_1909.00694::S6::P0]
+[SECTION=Proposed Method ::: Discourse Relation-Based Event Pairs ::: CA (Cause Pairs)]
+[ROLE=method]
+The seed lexicon matches neither the former nor the latter event, and their discourse relation type is Cause. We assume the two events have the same polarities.
+
+
+[PARA_ID=train_1909.00694::S7::P0]
+[SECTION=Proposed Method ::: Discourse Relation-Based Event Pairs ::: CO (Concession Pairs)]
+[ROLE=method]
+The seed lexicon matches neither the former nor the latter event, and their discourse relation type is Concession. We assume the two events have the reversed polarities.
+
+
+[PARA_ID=train_1909.00694::S8::P0]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+Using AL, CA, and CO data, we optimize the parameters of the polarity function $p(x)$. We define a loss function for each of the three types of event pairs and sum up the multiple loss functions.
+
+
+[PARA_ID=train_1909.00694::S8::P1]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+We use mean squared error to construct loss functions. For the AL data, the loss function is defined as:
+
+
+[PARA_ID=train_1909.00694::S8::P2]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+where $x_{i1}$ and $x_{i2}$ are the $i$-th pair of the AL data. $r_{i1}$ and $r_{i2}$ are the automatically-assigned scores of $x_{i1}$ and $x_{i2}$, respectively. $N_{\rm AL}$ is the total number of AL pairs, and $\lambda _{\rm AL}$ is a hyperparameter.
+
+
+[PARA_ID=train_1909.00694::S8::P3]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+For the CA data, the loss function is defined as:
+
+
+[PARA_ID=train_1909.00694::S8::P4]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+$y_{i1}$ and $y_{i2}$ are the $i$-th pair of the CA pairs. $N_{\rm CA}$ is the total number of CA pairs. $\lambda _{\rm CA}$ and $\mu $ are hyperparameters. The first term makes the scores of the two events closer while the second term prevents the scores from shrinking to zero.
+
+
+[PARA_ID=train_1909.00694::S8::P5]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+The loss function for the CO data is defined analogously:
+
+
+[PARA_ID=train_1909.00694::S8::P6]
+[SECTION=Proposed Method ::: Loss Functions]
+[ROLE=method]
+The difference is that the first term makes the scores of the two events distant from each other.
+
+
+[PARA_ID=train_1909.00694::S11::P0]
+[SECTION=Experiments ::: Dataset ::: AL, CA, and CO]
+[ROLE=dataset]
+As a raw corpus, we used a Japanese web corpus that was compiled through the procedures proposed by BIBREF13. To extract event pairs tagged with discourse relations, we used the Japanese dependency parser KNP and in-house postprocessing scripts BIBREF14. KNP used hand-written rules to segment each sentence into what we conventionally called clauses (mostly consecutive text chunks), each of which contained one main predicate. KNP also identified the discourse relations of event pairs if explicit discourse connectives BIBREF4 such as “ので” (because) and “のに” (in spite of) were present. We treated Cause/Reason (原因・理由) and Condition (条件) in the original tagset BIBREF15 as Cause and Concession (逆接) as Concession, respectively. Here is an example of event pair extraction.
+
+
+[PARA_ID=train_1909.00694::S11::P1]
+[SECTION=Experiments ::: Dataset ::: AL, CA, and CO]
+[ROLE=dataset]
+. 重大な失敗を犯したので、仕事をクビになった。
+
+
+[PARA_ID=train_1909.00694::S11::P2]
+[SECTION=Experiments ::: Dataset ::: AL, CA, and CO]
+[ROLE=dataset]
+Because [I] made a serious mistake, [I] got fired.
+
+
+[PARA_ID=train_1909.00694::S11::P3]
+[SECTION=Experiments ::: Dataset ::: AL, CA, and CO]
+[ROLE=dataset]
+From this sentence, we extracted the event pair of “重大な失敗を犯す” ([I] make a serious mistake) and “仕事をクビになる” ([I] get fired), and tagged it with Cause.
+
+
+[PARA_ID=train_1909.00694::S11::P4]
+[SECTION=Experiments ::: Dataset ::: AL, CA, and CO]
+[ROLE=dataset]
+We constructed our seed lexicon consisting of 15 positive words and 15 negative words, as shown in Section SECREF27. From the corpus of about 100 million sentences, we obtained 1.4 millions event pairs for AL, 41 millions for CA, and 6 millions for CO. We randomly selected subsets of AL event pairs such that positive and negative latter events were equal in size. We also sampled event pairs for each of CA and CO such that it was five times larger than AL. The results are shown in Table TABREF16.
+
+
+[PARA_ID=train_1909.00694::S12::P0]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+We used the latest version of the ACP Corpus BIBREF12 for evaluation. It was used for (semi-)supervised training as well. Extracted from Japanese websites using HTML layouts and linguistic patterns, the dataset covered various genres. For example, the following two sentences were labeled positive and negative, respectively:
+
+
+[PARA_ID=train_1909.00694::S12::P1]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+. 作業が楽だ。
+
+
+[PARA_ID=train_1909.00694::S12::P2]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+The work is easy.
+
+
+[PARA_ID=train_1909.00694::S12::P3]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+. 駐車場がない。
+
+
+[PARA_ID=train_1909.00694::S12::P4]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+There is no parking lot.
+
+
+[PARA_ID=train_1909.00694::S12::P5]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+Although the ACP corpus was originally constructed in the context of sentiment analysis, we found that it could roughly be regarded as a collection of affective events. We parsed each sentence and extracted the last clause in it. The train/dev/test split of the data is shown in Table TABREF19.
+
+
+[PARA_ID=train_1909.00694::S12::P6]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+The objective function for supervised training is:
+
+
+[PARA_ID=train_1909.00694::S12::P8]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+where $v_i$ is the $i$-th event, $R_i$ is the reference score of $v_i$, and $N_{\rm ACP}$ is the number of the events of the ACP Corpus.
+
+
+[PARA_ID=train_1909.00694::S12::P9]
+[SECTION=Experiments ::: Dataset ::: ACP (ACP Corpus)]
+[ROLE=dataset]
+To optimize the hyperparameters, we used the dev set of the ACP Corpus. For the evaluation, we used the test set of the ACP Corpus. The model output was classified as positive if $p(x) > 0$ and negative if $p(x) \le 0$.
+
+
+[PARA_ID=train_1909.00694::S13::P0]
+[SECTION=Experiments ::: Model Configurations]
+[ROLE=method]
+As for ${\rm Encoder}$, we compared two types of neural networks: BiGRU and BERT. GRU BIBREF16 is a recurrent neural network sequence encoder. BiGRU reads an input sequence forward and backward and the output is the concatenation of the final forward and backward hidden states.
+
+
+[PARA_ID=train_1909.00694::S13::P1]
+[SECTION=Experiments ::: Model Configurations]
+[ROLE=method]
+BERT BIBREF17 is a pre-trained multi-layer bidirectional Transformer BIBREF18 encoder. Its output is the final hidden state corresponding to the special classification tag ([CLS]). For the details of ${\rm Encoder}$, see Sections SECREF30.
+
+
+[PARA_ID=train_1909.00694::S13::P2]
+[SECTION=Experiments ::: Model Configurations]
+[ROLE=method]
+We trained the model with the following four combinations of the datasets: AL, AL+CA+CO (two proposed models), ACP (supervised), and ACP+AL+CA+CO (semi-supervised). The corresponding objective functions were: $\mathcal {L}_{\rm AL}$, $\mathcal {L}_{\rm AL} + \mathcal {L}_{\rm CA} + \mathcal {L}_{\rm CO}$, $\mathcal {L}_{\rm ACP}$, and $\mathcal {L}_{\rm ACP} + \mathcal {L}_{\rm AL} + \mathcal {L}_{\rm CA} + \mathcal {L}_{\rm CO}$.
+
+
+[PARA_ID=train_1909.00694::S14::P1]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+Table TABREF23 shows accuracy. As the Random baseline suggests, positive and negative labels were distributed evenly. The Random+Seed baseline made use of the seed lexicon and output the corresponding label (or the reverse of it for negation) if the event's predicate is in the seed lexicon. We can see that the seed lexicon itself had practically no impact on prediction.
+
+
+[PARA_ID=train_1909.00694::S14::P2]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+The models in the top block performed considerably better than the random baselines. The performance gaps with their (semi-)supervised counterparts, shown in the middle block, were less than 7%. This demonstrates the effectiveness of discourse relation-based label propagation.
+
+
+[PARA_ID=train_1909.00694::S14::P3]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+Comparing the model variants, we obtained the highest score with the BiGRU encoder trained with the AL+CA+CO dataset. BERT was competitive but its performance went down if CA and CO were used in addition to AL. We conjecture that BERT was more sensitive to noises found more frequently in CA and CO.
+
+
+[PARA_ID=train_1909.00694::S14::P4]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+Contrary to our expectations, supervised models (ACP) outperformed semi-supervised models (ACP+AL+CA+CO). This suggests that the training set of 0.6 million events is sufficiently large for training the models. For comparison, we trained the models with a subset (6,000 events) of the ACP dataset. As the results shown in Table TABREF24 demonstrate, our method is effective when labeled data are small.
+
+
+[PARA_ID=train_1909.00694::S14::P5]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+The result of hyperparameter optimization for the BiGRU encoder was as follows:
+
+
+[PARA_ID=train_1909.00694::S14::P6]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+As the CA and CO pairs were equal in size (Table TABREF16), $\lambda _{\rm CA}$ and $\lambda _{\rm CO}$ were comparable values. $\lambda _{\rm CA}$ was about one-third of $\lambda _{\rm CO}$, and this indicated that the CA pairs were noisier than the CO pairs. A major type of CA pairs that violates our assumption was in the form of “$\textit {problem}_{\text{negative}}$ causes $\textit {solution}_{\text{positive}}$”:
+
+
+[PARA_ID=train_1909.00694::S14::P7]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+. (悪いところがある, よくなるように努力する)
+
+
+[PARA_ID=train_1909.00694::S14::P8]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+(there is a bad point, [I] try to improve [it])
+
+
+[PARA_ID=train_1909.00694::S14::P9]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+The polarities of the two events were reversed in spite of the Cause relation, and this lowered the value of $\lambda _{\rm CA}$.
+
+
+[PARA_ID=train_1909.00694::S14::P10]
+[SECTION=Experiments ::: Results and Discussion]
+[ROLE=experiment]
+Some examples of model outputs are shown in Table TABREF26. The first two examples suggest that our model successfully learned negation without explicit supervision. Similarly, the next two examples differ only in voice but the model correctly recognized that they had opposite polarities. The last two examples share the predicate “落とす" (drop) and only the objects are different. The second event “肩を落とす" (lit. drop one's shoulders) is an idiom that expresses a disappointed feeling. The examples demonstrate that our model correctly learned non-compositional expressions.
+
+
+[PARA_ID=train_1909.00694::S15::P0]
+[SECTION=Conclusion]
+[ROLE=conclusion]
+In this paper, we proposed to use discourse relations to effectively propagate polarities of affective events from seeds. Experiments show that, even with a minimal amount of supervision, the proposed method performed well.
+
+
+[PARA_ID=train_1909.00694::S15::P1]
+[SECTION=Conclusion]
+[ROLE=conclusion]
+Although event pairs linked by discourse analysis are shown to be useful, they nevertheless contain noises. Adding linguistically-motivated filtering rules would help improve the performance.
+
+
+[PARA_ID=train_1909.00694::S16::P0]
+[SECTION=Acknowledgments]
+[ROLE=other]
+We thank Nobuhiro Kaji for providing the ACP Corpus and Hirokazu Kiyomaru and Yudai Kishimoto for their help in extracting event pairs. This work was partially supported by Yahoo! Japan Corporation.
+
+
+[PARA_ID=train_1909.00694::S17::P0]
+[SECTION=Appendices ::: Seed Lexicon ::: Positive Words]
+[ROLE=other]
+喜ぶ (rejoice), 嬉しい (be glad), 楽しい (be pleasant), 幸せ (be happy), 感動 (be impressed), 興奮 (be excited), 懐かしい (feel nostalgic), 好き (like), 尊敬 (respect), 安心 (be relieved), 感心 (admire), 落ち着く (be calm), 満足 (be satisfied), 癒される (be healed), and スッキリ (be refreshed).
+
+
+[PARA_ID=train_1909.00694::S18::P0]
+[SECTION=Appendices ::: Seed Lexicon ::: Negative Words]
+[ROLE=other]
+怒る (get angry), 悲しい (be sad), 寂しい (be lonely), 怖い (be scared), 不安 (feel anxious), 恥ずかしい (be embarrassed), 嫌 (hate), 落ち込む (feel down), 退屈 (be bored), 絶望 (feel hopeless), 辛い (have a hard time), 困る (have trouble), 憂鬱 (be depressed), 心配 (be worried), and 情けない (be sorry).
+
+
+[PARA_ID=train_1909.00694::S19::P0]
+[SECTION=Appendices ::: Settings of Encoder ::: BiGRU]
+[ROLE=other]
+The dimension of the embedding layer was 256. The embedding layer was initialized with the word embeddings pretrained using the Web corpus. The input sentences were segmented into words by the morphological analyzer Juman++. The vocabulary size was 100,000. The number of hidden layers was 2. The dimension of hidden units was 256. The optimizer was Momentum SGD BIBREF21. The mini-batch size was 1024. We ran 100 epochs and selected the snapshot that achieved the highest score for the dev set.
+
+
+[PARA_ID=train_1909.00694::S20::P0]
+[SECTION=Appendices ::: Settings of Encoder ::: BERT]
+[ROLE=other]
+We used a Japanese BERT model pretrained with Japanese Wikipedia. The input sentences were segmented into words by Juman++, and words were broken into subwords by applying BPE BIBREF20. The vocabulary size was 32,000. The maximum length of an input sequence was 128. The number of hidden layers was 12. The dimension of hidden units was 768. The number of self-attention heads was 12. The optimizer was Adam BIBREF19. The mini-batch size was 32. We ran 1 epoch.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Figure 1: An overview of our method. We focus on pairs of events, the former events and the latter events, which are connected with a discourse relation, CAUSE or CONCESSION. Dropped pronouns are indicated by brackets in English translations. We divide the event pairs into three types: AL, CA, and CO. In AL, the polarity of a latter event is automatically identified as either positive or negative, according to the seed lexicon (the positive word is colored red and the negative word blue). We propagate the latter event’s polarity to the former event. The same polarity as the latter event is used for the discourse relation CAUSE, and the reversed polarity for CONCESSION. In CA and CO, the latter event’s polarity is not known. Depending on the discourse relation, we encourage the two events’ polarities to be the same (CA) or reversed (CO). Details are given in Section 3.2.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: Statistics of the AL, CA, and CO datasets.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: Details of the ACP dataset.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 5: Examples of polarity scores predicted by the BiGRU model trained with AL+CA+CO.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: Performance of various models on the ACP test set.
+
+
+[PARA_ID=train_1909.00694::FLOAT::caption_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 4: Results for small labeled training data. Given the performance with the full dataset, we show BERT trained only with the AL data.
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 2-Figure1-1.png
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Table1-1.png
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Table2-1.png
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table5-1.png
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table3-1.png
+
+
+[PARA_ID=train_1909.00694::FLOAT::file_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table4-1.png

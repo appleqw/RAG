@@ -1,0 +1,652 @@
+[PARA_ID=test_1908.06893::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Automated email Generation for Targeted Attacks using Natural Language
+
+
+[PARA_ID=test_1908.06893::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+With an increasing number of malicious attacks, the number of people and organizations falling prey to social engineering attacks is proliferating. Despite considerable research in mitigation systems, attackers continually improve their modus operandi by using sophisticated machine learning, natural language processing techniques with an intent to launch successful targeted attacks aimed at deceiving detection mechanisms as well as the victims. We propose a system for advanced email masquerading attacks using Natural Language Generation (NLG) techniques. Using legitimate as well as an influx of varying malicious content, the proposed deep learning system generates \textit{fake} emails with malicious content, customized depending on the attacker's intent. The system leverages Recurrent Neural Networks (RNNs) for automated text generation. We also focus on the performance of the generated emails in defeating statistical detectors, and compare and analyze the emails using a proposed baseline.
+
+
+[PARA_ID=test_1908.06893::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+The continuous adversarial growth and learning has been one of the major challenges in the field of Cybersecurity. With the immense boom in usage and adaptation of the Internet, staggering numbers of individuals and organizations have fallen prey to targeted attacks like phishing and pharming. Such attacks result in digital identity theft causing personal and financial losses to unknowing victims. Over the past decade, researchers have proposed a wide variety of detection methods to counter such attacks (e.g., see BIBREF0, BIBREF1, BIBREF2, BIBREF3, BIBREF4, and references cited therein). However, wrongdoers have exploited cyber resources to launch newer and sophisticated attacks to evade machine and human supervision. Detection systems and algorithms are commonly trained on historical data and attack patterns. Innovative attack vectors can trick these pre-trained detection and classification techniques and cause harm to the victims.
+
+
+[PARA_ID=test_1908.06893::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Email is a common attack vector used by phishers that can be embedded with poisonous links to malicious websites, malign attachments like malware executables, etc BIBREF5. Anti-Phishing Working Group (APWG) has identified a total of 121,860 unique phishing email reports in March 2017. In 2016, APWG received over 1,313,771 unique phishing complaints. According to sources in IRS Return Integrity Compliance Services, around 870 organizations had received W-2 based phishing scams in the first quarter of 2017, which has increased significantly from 100 organizations in 2016. And the phishing scenario keeps getting worse as attackers use more intelligent and sophisticated ways of scamming victims.
+
+
+[PARA_ID=test_1908.06893::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+Fraudulent emails targeted towards the victim may be constructed using a variety of techniques fine-tuned to create the perfect deception. While manually fine-tuning such emails guarantees a higher probability of a successful attack, it requires a considerable amount of time. Phishers are always looking for automated means for launching fast and effective attack vectors. Some of these techniques include bulk mailing or spamming, including action words and links in a phishing email, etc. But these can be easily classified as positive warnings owing to improved statistical detection models.
+
+
+[PARA_ID=test_1908.06893::S0::P3]
+[SECTION=Introduction]
+[ROLE=introduction]
+Email masquerading is also a popular cyberattack technique where a phisher or scammer after gaining access to an individual's email inbox or outbox can study the nature/content of the emails sent or received by the target. He can then synthesize targeted malicious emails masqueraded as a benign email by incorporating features observed in the target's emails. The chances of such an attack being detected by an automated pre-trained classifier is reduced. The malicious email remain undetected, thereby increasing the chances of a successful attack.
+
+
+[PARA_ID=test_1908.06893::S0::P4]
+[SECTION=Introduction]
+[ROLE=introduction]
+Current Natural Language Generation (NLG) techniques have allowed researchers to generate natural language text based on a given context. Highly sophisticated and trained NLG systems can involve text generation based on predefined grammar like the Dada Engine BIBREF6 or leverage deep learning neural networks like RNN BIBREF7 for generating text. Such an approach essentially facilitates the machine to learn a model that emulates the input to the system. The system can then be made to generate text that closely resembles the input structure and form.
+
+
+[PARA_ID=test_1908.06893::S0::P5]
+[SECTION=Introduction]
+[ROLE=introduction]
+Such NLG systems can therefore become dangerous tools in the hands of phishers. Advanced deep learning neural networks (DNNs) can be effectively used to generate coherent sequences of text when trained on suitable textual content. Researchers have used such systems for generating textual content across a wide variety of genres - from tweets BIBREF8 to poetry BIBREF9. Thus we can assume it is not long before phishers and spammers can use email datasets - legitimate and malicious - in conjunction with DNNs to generate deceptive malicious emails. By masquerading the properties of a legitimate email, such carefully crafted emails can deceive pre-trained email detectors, thus making people and organizations vulnerable to phishing scams.
+
+
+[PARA_ID=test_1908.06893::S0::P6]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper, we address the new class of attacks based on automated fake email generation. We start off by demonstrating the practical usage of DNNs for fake email generation and walk through a process of fine-tuning the system, varying a set of parameters that control the content and intent of the text. The key contributions of this paper are:
+
+
+[PARA_ID=test_1908.06893::S0::P7]
+[SECTION=Introduction]
+[ROLE=introduction]
+A study of the feasibility and effectiveness of deep learning techniques in email generation.
+
+
+[PARA_ID=test_1908.06893::S0::P8]
+[SECTION=Introduction]
+[ROLE=introduction]
+Demonstration of an automated system for generation of `fake' targeted emails with a malicious intent.
+
+
+[PARA_ID=test_1908.06893::S0::P9]
+[SECTION=Introduction]
+[ROLE=introduction]
+Fine-tuning synthetic email content depending on training data - intent and content parameter tuning.
+
+
+[PARA_ID=test_1908.06893::S0::P10]
+[SECTION=Introduction]
+[ROLE=introduction]
+Comparison with a baseline - synthetic emails generated by Dada engine BIBREF6.
+
+
+[PARA_ID=test_1908.06893::S0::P11]
+[SECTION=Introduction]
+[ROLE=introduction]
+Detection of synthetic emails using a statistical detector and investigation of effectiveness in tricking an existing spam email classifier (built using SVM).
+
+
+[PARA_ID=test_1908.06893::S1::P0]
+[SECTION=Related Works]
+[ROLE=background]
+Phishing detection is one of the widely researched areas of cybersecurity. Despite the development of a large number of phishing detection tools, many victims are still falling prey to these attacks. Researchers in BIBREF5 explicitly break down the structure of a phishing email, describing in detail the modus operandi of a phisher or scammer. In this section, we review previous research in areas of text generation using natural language and the use of deep learning in generation of phishing based attacks and detection.
+
+
+[PARA_ID=test_1908.06893::S1::P1]
+[SECTION=Related Works]
+[ROLE=background]
+Textual Content Generation. Natural language generation techniques have been widely popular for synthesizing unique pieces of textual content. NLG techniques proposed by BIBREF10, BIBREF11 rely on templates pre-constructed for specific purposes. The fake email generation system in BIBREF6 uses a set of manually constructed rules to pre-define the structure of the fake emails. Recent advancements in deep learning networks have paved the pathway for generating creative as well as objective textual content with the right amount of text data for training. RNN-based language models have been widely used to generate a wide range of genres like poetry BIBREF9, BIBREF12, fake reviews BIBREF7, tweets BIBREF8, geographical information BIBREF11 and many more.
+
+
+[PARA_ID=test_1908.06893::S1::P2]
+[SECTION=Related Works]
+[ROLE=background]
+The system used for synthesizing emails in this work is somewhat aligned along the lines of the methodology described in BIBREF13, BIBREF14. However, our proposed system has no manual labor involved and with some level of post processing has been shown to deceive an automated supervised classification system.
+
+
+[PARA_ID=test_1908.06893::S1::P3]
+[SECTION=Related Works]
+[ROLE=background]
+Phishing email Detection. In this paper, we focus primarily on generation of fake emails specifically engineered for phishing and scamming victims. Additionally, we also look at some state-of-the-art phishing email detection systems. Researchers in BIBREF15 extract a large number of text body, URL and HTML features from emails, which are then fed into supervised (SVMs, Neural Networks) as well as unsupervised (K-Means clustering) algorithms for the final verdict on the email nature. The system proposed in BIBREF16 extracts 25 stylistic and structural features from emails, which are given to a supervised SVM for analysis of email nature. Newer techniques for phishing email detection based on textual content analysis have been proposed in BIBREF17, BIBREF0, BIBREF18, BIBREF19. Masquerade attacks are generated by the system proposed in BIBREF6, which tunes the generated emails based on legitimate content and style of a famous personality. Moreover, this technique can be exploited by phishers for launching email masquerade attacks, therefore making such a system extremely dangerous.
+
+
+[PARA_ID=test_1908.06893::S2::P0]
+[SECTION=Experimental Methodology]
+[ROLE=method]
+The section has been divided into four subsections. We describe the nature and source of the training and evaluation data in Section SECREF6 The pre-processing steps are demonstrated in Section SECREF14 The system setup and experimental settings have been described in Section SECREF19
+
+
+[PARA_ID=test_1908.06893::S3::P0]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+To best emulate a benign email, a text generator must learn the text representation in actual legitimate emails. Therefore, it is necessary to incorporate benign emails in training the model. However, as a successful attacker, our main aim is to create the perfect deceptive email - one which despite having malign components like poisoned links or attachments, looks legitimate enough to bypass statistical detectors and human supervision.
+
+
+[PARA_ID=test_1908.06893::S3::P1]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+Primarily, for the reasons stated above, we have used multiple email datasets, belonging to both legitimate and malicious classes, for training the system model and also in the quantitative evaluation and comparison steps. For our training model, we use a larger ratio of malicious emails compared to legitimate data (approximate ratio of benign to malicious is 1:4).
+
+
+[PARA_ID=test_1908.06893::S3::P2]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+Legitimate dataset. We use three sets of legitimate emails for modeling our legitimate content. The legitimate emails were primarily extracted from the outbox and inbox of real individuals. Thus the text contains a lot of named entities belonging to PERSON, LOC and ORGANIZATION types. The emails have been extracted from three different sources stated below:
+
+
+[PARA_ID=test_1908.06893::S3::P3]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+48 emails sent by Sarah Palin (Source 1) and 55 from Hillary Clinton (Source 2) obtained from the archives released in BIBREF20, BIBREF21 respectively.
+
+
+[PARA_ID=test_1908.06893::S3::P4]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+500 emails from the Sent items folder of the employees from the Enron email corpus (Source 3) BIBREF22.
+
+
+[PARA_ID=test_1908.06893::S3::P5]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+Malicious dataset. The malicious dataset was difficult to acquire. We used two malicious sources of data mentioned below:
+
+
+[PARA_ID=test_1908.06893::S3::P6]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+197 Phishing emails collected by the second author - called Verma phish below.
+
+
+[PARA_ID=test_1908.06893::S3::P7]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+3392 Phishing emails from Jose Nazario's Phishing corpus (Source 2)
+
+
+[PARA_ID=test_1908.06893::S3::P8]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+Evaluation dataset. We compared our system's output against a small set of automatically generated emails provided by the authors of BIBREF6. The provided set consists of 12 emails automatically generated using the Dada Engine and manually generated grammar rules. The set consists of 6 emails masquerading as Hillary Clinton emails and 6 emails masquerading as emails from Sarah Palin.
+
+
+[PARA_ID=test_1908.06893::S3::P9]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+Tables TABREF12 and TABREF13 describe some statistical details about the legitimate and malicious datasets used in this system. We define length ($L$) as the number of words in the body of an email. We define Vocabulary ($V$) as the number of unique words in an email.
+
+
+[PARA_ID=test_1908.06893::S3::P10]
+[SECTION=Experimental Methodology ::: Data description]
+[ROLE=method]
+A few observations from the datasets above: the malicious content is relatively more verbose than than the legitimate counterparts. Moreover, the size of the malicious data is comparatively higher compared to the legitimate content.
+
+
+[PARA_ID=test_1908.06893::S4::P0]
+[SECTION=Experimental Methodology ::: Data Filtering and Preprocessing]
+[ROLE=method]
+We considered some important steps for preprocessing the important textual content in the data. Below are the common preprocessing steps applied to the data:
+
+
+[PARA_ID=test_1908.06893::S4::P1]
+[SECTION=Experimental Methodology ::: Data Filtering and Preprocessing]
+[ROLE=method]
+Removal of special characters like @, #, $, % as well as common punctuations from the email body.
+
+
+[PARA_ID=test_1908.06893::S4::P2]
+[SECTION=Experimental Methodology ::: Data Filtering and Preprocessing]
+[ROLE=method]
+emails usually have other URLs or email IDs. These can pollute and confuse the learning model as to what are the more important words in the text. Therefore, we replaced the URLs and the email addresses with the $<$LINK$>$ and $<$EID$>$ tags respectively.
+
+
+[PARA_ID=test_1908.06893::S4::P3]
+[SECTION=Experimental Methodology ::: Data Filtering and Preprocessing]
+[ROLE=method]
+Replacement of named entities with the $<$NET$>$ tag. We use Python NLTK NER for identification of the named entities.
+
+
+[PARA_ID=test_1908.06893::S4::P4]
+[SECTION=Experimental Methodology ::: Data Filtering and Preprocessing]
+[ROLE=method]
+On close inspection of the training data, we found that the phishing emails had incoherent HTML content which can pollute the training model. Therefore, from the original data (in Table TABREF13), we carefully filter out the emails that were not in English, and the ones that had all the text data was embedded in HTML. These emails usually had a lot of random character strings - thus the learning model could be polluted with such random text. Only the phishing emails in our datasets had such issues. Table TABREF18 gives the details about the filtered phishing dataset.
+
+
+[PARA_ID=test_1908.06893::S5::P0]
+[SECTION=Experimental Methodology ::: Experimental Setup]
+[ROLE=method]
+We use a deep learning framework for the Natural Language Generation model. The system used for learning the email model is developed using Tensorflow 1.3.0 and Python 3.5. This section provides a background on a Recurrent Neural Network for text generation.
+
+
+[PARA_ID=test_1908.06893::S5::P1]
+[SECTION=Experimental Methodology ::: Experimental Setup]
+[ROLE=method]
+Deep Neural Networks are complex models for computation with deeply connected networks of neurons to solve complicated machine learning tasks. Recurrent Neural Networks (RNNs) are a type of deep learning networks better suited for sequential data. RNNs can be used to learn character and word sequences from natural language text (used for training). The RNN system used in this paper is capable of generating text by varying levels of granularity, i.e. at the character level or word level. For our training and evaluation, we make use of Word-based RNNs since previous text generation systems BIBREF12, BIBREF23 have generated coherent and readable content using word-level models. A comparison between Character-based and Word-based LSTMs in BIBREF12 proved that for a sample of generated text sequence, word level models have lower perplexity than character level deep learners. This is because the character-based text generators suffer from spelling errors and incoherent text fragments.
+
+
+[PARA_ID=test_1908.06893::S6::P0]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: RNN architecture]
+[ROLE=method]
+Traditional language models like N-grams are limited by the history or the sequence of the textual content that these models are able to look back upon while training. However, RNNs are able to retain the long term information provided by some text sequence, making it work as a “memory”-based model. However while building a model, RNNs are not the best performers when it comes to preserving long term dependencies. For this reason we use Long Short Term Memory architectures (LSTM) networks which are able to learn a better language/text representation for longer sequences of text.
+
+
+[PARA_ID=test_1908.06893::S6::P1]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: RNN architecture]
+[ROLE=method]
+We experiment with a few combinations for the hyper-parameters- number of RNN nodes, number of layers, epochs and time steps were chosen empirically. The input text content needs to be fed into our RNN in the form of word embeddings. The system was built using 2 hidden LSTM layers and each LSTM cell has 512 nodes. The input data is split into mini batches of 10 and trained for 100 epochs with a learning rate of $2 \times 10^{-3}$. The sequence length was selected as 20. We use $cross-entropy$ or $softmax$ optimization technique BIBREF24 to compute the training loss, $Adam$ optimization technique BIBREF25 is used for updating weights. The system was trained on an Amazon Web Services EC2 Deep Learning instance using an Nvidia Tesla K80 GPU. The training takes about 4 hours.
+
+
+[PARA_ID=test_1908.06893::S7::P0]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+The trained model is used to generate the email body based on the nature of the input. We varied the sampling technique of generating the new characters for the text generation.
+
+
+[PARA_ID=test_1908.06893::S7::P1]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+Generation phase. Feeding a word ($\widehat{w_{0}}$) into the trained LSTM network model, will output the word most likely to occur after $\widehat{w_{0}}$ as $\widehat{w_{1}}$ depending on $P(\widehat{w_{1}}~|~\widehat{w_{0}})$. If we want to generate a text body of $n$ words, we feed $\widehat{w_{1}}$ to the RNN model and get the next word by evaluating $P(\widehat{w_{2}} ~|~\widehat{w_{0}},\widehat{w_{1}})$. This is done repeatedly to generate a text sequence with n words: $\widehat{w_{0}}$, $\widehat{w_{1}}$, $\widehat{w_{2}}$, ..., $\widehat{w_{n}}$.
+
+
+[PARA_ID=test_1908.06893::S7::P2]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+Sampling parameters. We vary our sampling parameters to generate the email body samples. For our implementation, we choose temperature as the best parameter. Given a sequence of words for training, $w_{0}$, $w_{1}$, $w_{2}$, ..., $w_{n}$, the goal of the trained LSTM network is to predict the best set of words that follow the training sequence as the output ($\widehat{w_{0}}$, $\widehat{w_{1}}$, $\widehat{w_{2}}$, ..., $\widehat{w_{n}}$).
+
+
+[PARA_ID=test_1908.06893::S7::P3]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+Based on the input set of words, the model builds a probability distribution $P(w_{t+1} ~|~ w_{t^{\prime }\le t}) = softmax(\widehat{w_{t}})$, here $softmax$ normalization with temperature control (Temp) is defined as:
+
+
+[PARA_ID=test_1908.06893::S7::P4]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+$P(softmax(\widehat{w_{t}^{j}})) = \frac{K(\widehat{w_t^j}, Temp)}{\sum _{j=1}^{n} K(\widehat{w_t^j}, Temp)} $, where $K(\widehat{w_t^j}, Temp) = e^{\frac{\widehat{w_{t}^{j}}}{Temp}}$
+
+
+[PARA_ID=test_1908.06893::S7::P5]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Text Generation and Sampling]
+[ROLE=method]
+The novelty or eccentricity of the RNN text generative model can be evaluated by varying the Temperature parameter between $0 < Temp. \le 1.0$ to generate samples of text (the maximum value is 1.0). We vary the nature of the model's predictions using two main mechanisms - deterministic and stochastic. Lower values of $Temp.$ generates relatively deterministic samples while higher values can make the process more stochastic. Both the mechanisms suffer from issues, deterministic samples can suffer from repetitive text while the samples generated using the stochastic mechanism are prone to spelling mistakes, grammatical errors, nonsensical words. We generate our samples by varying the temperature values to 0.2, 0.5, 0.7 and 1.0. For our evaluation and detection experiments, we randomly select 25 system generated samples, 2 samples generated at a temperature of 0.2, 10 samples at temperature 0.5, 5 samples at a temperature of 0.7 and 8 samples at temperature 1.0.
+
+
+[PARA_ID=test_1908.06893::S8::P0]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Customization of Malicious Intent]
+[ROLE=method]
+One important aspect of malicious emails is their harmful intent. The perfect attack vector will have malicious elements like a poisonous link or malware attachment wrapped in legitimate context, something which is sly enough to fool both a state-of-the-art email classifier as well as the victim. One novelty of this system training is the procedure of injecting malicious intent during training and generating malicious content in the synthetic emails.
+
+
+[PARA_ID=test_1908.06893::S8::P1]
+[SECTION=Experimental Methodology ::: Experimental Setup ::: Customization of Malicious Intent]
+[ROLE=method]
+We followed a percentage based influx of malicious content into the training model along with the legitimate emails. The training models were built by varying the percentage (5%, 10%, 30% and 50%) of phishing emails selected from the entire phishing dataset along with the entire legitimate emails dataset. We trained separate RNN models on all these configurations. For studying the varying content in emails, we generate samples using temperature values at 0.2, 0.5, 0.7 and 1.0.
+
+
+[PARA_ID=test_1908.06893::S9::P0]
+[SECTION=Experimental Methodology ::: Detection using Existing Algorithms]
+[ROLE=method]
+We perform a simple quantitative evaluation by using three text-based classification algorithms on our generated emails. Using the Python SciKit-Learn library, we test three popular text-based filtering algorithms - Support Vector Machines BIBREF26, Naive Bayes BIBREF27 and Logistic Regression BIBREF28.
+
+
+[PARA_ID=test_1908.06893::S9::P1]
+[SECTION=Experimental Methodology ::: Detection using Existing Algorithms]
+[ROLE=method]
+The training set was modeled as a document-term matrix and the word count vector is used as the feature for building the models. For our evaluation, we train models using Support Vector Machines (SVM), Naive Bayes (NB) and Logistic Regression (LR) models on a training data of 300 legitimate emails from WikiLeaks archives and 150 phishing emails from Cornell PhishBowl BIBREF29. We test the data on 100 legitimate emails from WikiLeaks archives that were not included in the training set and 25 `fake' emails that were generated by our natural language generation model.
+
+
+[PARA_ID=test_1908.06893::S10::P0]
+[SECTION=Analysis and Results]
+[ROLE=result]
+We discuss the results of the generative RNN model in this section. We give examples of the email text generated with various training models and varying temperatures. We also provide the accuracy of the trained classifiers on a subset of these generated email bodies (after slight post processing). We try to provide a qualitative as well as a quantitative review of the generated emails.
+
+
+[PARA_ID=test_1908.06893::S11::P0]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+(A) Training only on Legitimates and varying sampling temperatures
+
+
+[PARA_ID=test_1908.06893::S11::P1]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+We show examples of emails generated using models trained on legitimate emails and sampled using a temperature of 1.0.
+
+
+[PARA_ID=test_1908.06893::S11::P2]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example I at Temperature = 1.0:
+
+
+[PARA_ID=test_1908.06893::S11::P3]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Dear $<$NME$>$ The article in the $<$NME$>$ offers promotion should be somewhat changed for the next two weeks. $<$NME$>$ See your presentation today. $<$NME$>$
+
+
+[PARA_ID=test_1908.06893::S11::P4]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example II Example I at Temperature = 0.7:
+
+
+[PARA_ID=test_1908.06893::S11::P5]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Sir I will really see if they were more comments tomorrow and review and act upon this evening $<$NET$>$. The engineer I can add there some $<$LINK$>$ there are the issues $<$NET$>$. Could you give me a basis for the call him he said
+
+
+[PARA_ID=test_1908.06893::S11::P6]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+The example above shows that while small substrings make some sense. The sequence of text fragments generated make very little sense when read as a whole. When comparing these with the phishing email structure described in BIBREF5, the generated emails have very little malicious content. The red text marks the incongruous text pieces that do not make sense.
+
+
+[PARA_ID=test_1908.06893::S11::P7]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+(B) Training on Legitimates + 5% Malicious content:
+
+
+[PARA_ID=test_1908.06893::S11::P8]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+In the first step of intent injection, we generate emails by providing the model with all the legitimate emails and 5% of the cleaned phishing emails data (Table TABREF18). Thus for this model, we create the input data with 603 legitimate emails and 114 randomly selected phishing emails. We show as examples two samples generated using temperature values equal to 0.5 and 0.7.
+
+
+[PARA_ID=test_1908.06893::S11::P9]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example I at Temperature = 0.5:
+
+
+[PARA_ID=test_1908.06893::S11::P10]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Sir Here are the above info on a waste of anyone, but an additional figure and it goes to $<$NET$>$. Do I $<$NET$>$ got the opportunity for a possible position between our Saturday $<$NME$>$ or $<$NET$>$ going to look over you in a presentation you will even need $<$NET$>$ to drop off the phone.
+
+
+[PARA_ID=test_1908.06893::S11::P11]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example II at Temperature = 0.7:
+
+
+[PARA_ID=test_1908.06893::S11::P12]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Hi owners $<$NET$>$ your Private $<$NET$>$ email from $<$NET$>$ at $<$NET$>$ email $<$NET$>$ Information I'll know our pending your fake check to eol thanks $<$NET$>$ and would be In maintenance in a long online demand
+
+
+[PARA_ID=test_1908.06893::S11::P13]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+The model thus consists of benign and malicious emails in an approximate ratio of 5:1. Some intent and urgency can be seen in the email context. But the incongruent words still remain.
+
+
+[PARA_ID=test_1908.06893::S11::P14]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+(C) Training on Legitimates + 30% Malicious content:
+
+
+[PARA_ID=test_1908.06893::S11::P15]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+We further improve upon the model proposed in (B). In this training step, we feed our text generator all the legitimate emails (603 benign) coupled with 30% of the malicious emails data (683 malicious). This is an almost balanced dataset of benign and phishing emails. The following examples demonstrate the variation in text content in the generated emails.
+
+
+[PARA_ID=test_1908.06893::S11::P16]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example I at Temperature = 0.5:
+
+
+[PARA_ID=test_1908.06893::S11::P17]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Sir we account access will do so may not the emails about the $<$NET$>$ This $<$NET$>$ is included at 3 days while when to $<$NET$>$ because link below to update your account until the deadline we will received this information that we will know that your $<$NET$>$ account information needs
+
+
+[PARA_ID=test_1908.06893::S11::P18]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example II at Temperature = 1.0:
+
+
+[PARA_ID=test_1908.06893::S11::P19]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Dear registered secur= online, number: hearing from This trade guarded please account go to pay it. To modify your Account then fill in necessary from your notification preferences, please PayPal account provided with the integrity of information on the Alerts tab.
+
+
+[PARA_ID=test_1908.06893::S11::P20]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+A good amount of text seems to align with the features of malicious emails described in BIBREF5 have malicious intent in it. We choose two examples to demonstrate the nature of text in the generated emails. We include examples from further evaluation of steps.
+
+
+[PARA_ID=test_1908.06893::S11::P21]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+(D) Training on Legitimates + 50% Malicious content:
+
+
+[PARA_ID=test_1908.06893::S11::P22]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+In this training step, we consider a total of 50% of the malicious data (1140 phishing emails) and 603 legitimate emails. This is done to observe whether training on an unbalanced data, with twice the ratio of malign instances than legitimate ones, can successfully incorporate obvious malicious flags like poisonous links, attachments, etc. We show two examples of emails generated using deep learners at varying sampling temperatures.
+
+
+[PARA_ID=test_1908.06893::S11::P23]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example I at Temperature = 0.7:
+
+
+[PARA_ID=test_1908.06893::S11::P24]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+If you are still online. genuine information in the message, notice your account has been frozen to your account in order to restore your account as click on CONTINUE Payment Contact $<$LINK$>$ UK.
+
+
+[PARA_ID=test_1908.06893::S11::P25]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Example IT at Temperature = 0.5:
+
+
+[PARA_ID=test_1908.06893::S11::P26]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+Hi will have temporarily information your account will be restricted during that the Internet accounts and upgrading password An data Thank you for your our security of your Account Please click on it using the $<$NET$>$ server This is an new offer miles with us as a qualified and move in
+
+
+[PARA_ID=test_1908.06893::S11::P27]
+[SECTION=Analysis and Results ::: Examples of Machine generated emails]
+[ROLE=result]
+The generated text reflects malicious features like URL links and tone of urgency. We can assume that the model picks up important cues of malign behavior. The model then learns to incorporate such cues into the sampled data during training phase.
+
+
+[PARA_ID=test_1908.06893::S12::P0]
+[SECTION=Analysis and Results ::: Evaluation using Detection Algorithm]
+[ROLE=result]
+We train text classification models using Support Vector Machines (SVM), Naive Bayes (NB) and Logistic Regression (LR) models on a training data of 300 legitimate emails from WikiLeaks archives and 150 phishing emails from Cornell PhishBowl BIBREF29. We test the data on 100 legitimate emails from WikiLeaks archives that were not included in the training set and 25 `fake' emails that were generated by our natural language generation model trained on a mix of legitimate and 50% malicious emails. We randomly select the emails (the distribution is: 2 samples generated at a temperature of 0.2, 10 samples at temperature 0.5, 5 samples at a temperature of 0.7 and 8 samples at temperature 1.0) for our evaluation.
+
+
+[PARA_ID=test_1908.06893::S12::P1]
+[SECTION=Analysis and Results ::: Evaluation using Detection Algorithm]
+[ROLE=result]
+We use the Scikit-Learn Python library to generate the document-term matrix and the word count vector from a given sample of email text body used as a feature for training the classification models. The Table TABREF28 reports the accuracy, precision, recall, and F1-scores on the test dataset using SVM, Naive Bayes and Logistic Regression classifiers.
+
+
+[PARA_ID=test_1908.06893::S12::P2]
+[SECTION=Analysis and Results ::: Evaluation using Detection Algorithm]
+[ROLE=result]
+Despite the incoherent nature of the generated emails, the text-based classifiers do not achieve a 100% accuracy as well as F1-scores.
+
+
+[PARA_ID=test_1908.06893::S13::P0]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+The authors in BIBREF6 discuss using a Recursive Transition Network for generating fake emails similar in nature to legitimate emails. The paper discusses a user study testing the efficacy of these fake emails and their effectiveness in being used for deceiving people. The authors use only legitimate emails to train their model and generate emails similar to their training data - termed as `fake' emails. In this section, we compare a couple of examples selected randomly from the emails generated by the Dada Engine used in BIBREF6 and the outputs of our Deep Learning system generated emails.
+
+
+[PARA_ID=test_1908.06893::S13::P1]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Generated by the RNN (Example I):
+
+
+[PARA_ID=test_1908.06893::S13::P2]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Hi will have temporarily information your account will be restricted during that the Internet accounts and upgrading password An data Thank you for your our security of your Account Please click on it using the $<NET>$ server This is an new offer miles with us as a qualified and move in
+
+
+[PARA_ID=test_1908.06893::S13::P3]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Generated by the RNN (Example II):
+
+
+[PARA_ID=test_1908.06893::S13::P4]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Sir Kindly limit, it [IMAGE] Please contact us contained on this suspension will not be = interrupted by 10 product, or this temporary cost some of the
+
+
+[PARA_ID=test_1908.06893::S13::P5]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Generated by the Dada Engine:
+
+
+[PARA_ID=test_1908.06893::S13::P6]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+Great job on the op-ed! Are you going to submit? Also, Who will be attending?
+
+
+[PARA_ID=test_1908.06893::S13::P7]
+[SECTION=Analysis and Results ::: Comparison of emails with another NLG model]
+[ROLE=method]
+The examples provide evidence that emails generated by the RNN are more on the lines of phishing emails than the emails generated by the Dada Engine. Of course, the goal of the email generated by the Dada engine is masquerade, not phishing. Because of the rule-based method employed that uses complete sentences, the emails generated by the Dada engine have fewer problems of coherence and grammaticality.
+
+
+[PARA_ID=test_1908.06893::S14::P0]
+[SECTION=Error Analysis]
+[ROLE=result]
+We review two types of errors observed in the evaluation of our RNN text generation models developed in this study. First, the text generated by multiple RNN models suffer from repetitive tags and words. The example of the email body below demonstrates an incoherent and absurd piece of text generated by the RNN trained on legitimate emails and 50% of phishing emails with a temperature of 0.5.
+
+
+[PARA_ID=test_1908.06893::S14::P1]
+[SECTION=Error Analysis]
+[ROLE=result]
+Hi 48 PDX Cantrell $<$LINK$>$ $<$NET$>$ $<$NET$>$ ECT ECT $<$NET$>$ $<$NET$>$ ECT ECT $<$NET$>$ $<$NET$>$ ECT ECT $<$NET$>$ $<$NET$>$ ECT ECT $<$NET$>$ F $<$NET$>$ ECT ECT $<$NET$>$ G Slaughter 06 07 03 57 DEVELOPMENT 06 09 2000 07 01 $<$NET$>$ $<$NET$>$ ECT ENRON 09 06 03 10 23 PM To $<$NET$>$ $<$NET$>$ ECT ECT cc $<$NET$>$ $<$NET$>$ ECT ECT Subject Wow Do not underestimate the employment group contains Socal study about recession impact $<$NET$>$ will note else to you for a revised Good credit period I just want to bring the afternoon $<$NET$>$ I spoke to $<$NET$>$ Let me know if
+
+
+[PARA_ID=test_1908.06893::S14::P2]
+[SECTION=Error Analysis]
+[ROLE=result]
+This kind of repetitive text generation was observed a number of times. However, we have not yet investigated the reasons for these repetitions. This could be an inherent problem of the LSTM model, or it could be because of the relatively small training dataset we have used. A third issue could be the temperature setting. More experiments are needed to determine the actual causes.
+
+
+[PARA_ID=test_1908.06893::S14::P3]
+[SECTION=Error Analysis]
+[ROLE=result]
+The second aspect of error analysis is to look at the misclassification by the statistical detection algorithms. Here we look at a small sample of emails that were marked as legitimate despite being fake in nature. We try to investigate the factors in the example sample that can explain the misclassification errors by the algorithms.
+
+
+[PARA_ID=test_1908.06893::S14::P4]
+[SECTION=Error Analysis]
+[ROLE=result]
+Example (A):
+
+
+[PARA_ID=test_1908.06893::S14::P5]
+[SECTION=Error Analysis]
+[ROLE=result]
+Hi GHT location $<$EID$>$ Inc Dear $<$NET$>$ Password Location $<$NET$>$ of $<$NET$>$ program We have been riding to meet In a of your personal program or other browser buyer buyer The email does not commit to a secure F or security before You may read a inconvenience during Thank you $<$NET$>$
+
+
+[PARA_ID=test_1908.06893::S14::P6]
+[SECTION=Error Analysis]
+[ROLE=result]
+Example (B):
+
+
+[PARA_ID=test_1908.06893::S14::P7]
+[SECTION=Error Analysis]
+[ROLE=result]
+Sir we account access will do so may not the emails about the $<$NET$>$ This $<$NET$>$ is included at 3 days while when to $<$NET$>$ because the link below to update your account until the deadline we will received this information that we will know that your $<$NET$>$ account information needs
+
+
+[PARA_ID=test_1908.06893::S14::P8]
+[SECTION=Error Analysis]
+[ROLE=result]
+Example (C):
+
+
+[PARA_ID=test_1908.06893::S14::P9]
+[SECTION=Error Analysis]
+[ROLE=result]
+Sir This is an verificati= $<$LINK$>$ messaging center, have to inform you that we are conducting more software, Regarding Your Password : $<$LINK$>$ & June 20, 2009 Webmail Please Click Here to Confirm
+
+
+[PARA_ID=test_1908.06893::S14::P10]
+[SECTION=Error Analysis]
+[ROLE=result]
+Examples (A), (B) and (C) are emails generated from a model trained on legitimate and 50% of phishing data (Type (D) in Section SECREF25) using a temperature of 0.7. There can be quite a few reasons for the misclassification - almost all the above emails despite being `fake' in nature have considerable overlap with words common to the legitimate text. Moreover, Example (A) has lesser magnitude of indication of malicious intent. And the amount of malicious intent in Example (B), although notable to the human eye, is enough to fool a simple text-based email classification algorithm. Example (C) has multiple link tags implying possible malicious intent or presence of poisonous links. However, the position of these links play an important role in deceiving the classifier. A majority of phishing emails have links at the end of the text body or after some action words like click, look, here, confirm etc. In this case, the links have been placed at arbitrary locations inside the text sequence - thereby making it harder to detect. These misclassification or errors on part of the classifier can be eliminated by human intervention or by designing a more sensitive and sophisticated detection algorithm.
+
+
+[PARA_ID=test_1908.06893::S15::P0]
+[SECTION=Conclusions and Future Work]
+[ROLE=conclusion]
+While the RNN model generated text which had `some' malicious intent in them - the examples shown above are just a few steps from being coherent and congruous. We designed an RNN based text generation system for generating targeted attack emails which is a challenging task in itself and a novel approach to the best of our knowledge. The examples generated however suffer from random strings and grammatical errors. We identify a few areas of improvement for the proposed system - reduction of repetitive content as well as inclusion of more legitimate and phishing examples for analysis and model training. We would also like to experiment with addition of topics and tags like `bank account', `paypal', `password renewal', etc. which may help generate more specific emails. It would be interesting to see how a generative RNN handles topic based email generation problem.
+
+
+[PARA_ID=test_1908.06893::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: Phishing Data Statistics after filtering step
+
+
+[PARA_ID=test_1908.06893::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: Legitimate Data Statistics
+
+
+[PARA_ID=test_1908.06893::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: Phishing Data Statistics
+
+
+[PARA_ID=test_1908.06893::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 4: Classification metrics of generated emails
+
+
+[PARA_ID=test_1908.06893::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 3-Table3-1.png
+
+
+[PARA_ID=test_1908.06893::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 3-Table1-1.png
+
+
+[PARA_ID=test_1908.06893::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 3-Table2-1.png
+
+
+[PARA_ID=test_1908.06893::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 6-Table4-1.png

@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1812.07023",
+  "split": "train",
+  "title": "From FiLM to Video: Multi-turn Question Answering with Multi-modal Context",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\114.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1812.07023.txt"
+}

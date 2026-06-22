@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1902.00672",
+  "split": "train",
+  "title": "Query-oriented text summarization based on hypergraph transversals",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\109.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1902.00672.txt"
+}

@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2003.04032",
+  "split": "train",
+  "title": "Shallow Discourse Annotation for Chinese TED Talks",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\146.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2003.04032.txt"
+}

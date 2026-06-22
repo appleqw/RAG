@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2002.11402",
+  "split": "train",
+  "title": "Detecting Potential Topics In News Using BERT, CRF and Wikipedia",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\141.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2002.11402.txt"
+}

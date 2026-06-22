@@ -1,0 +1,7 @@
+{
+  "paper_id": "test_1910.01108",
+  "split": "test",
+  "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\test\\103.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\test_1910.01108.txt"
+}

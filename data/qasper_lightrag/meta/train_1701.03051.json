@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1701.03051",
+  "split": "train",
+  "title": "Efficient Twitter Sentiment Classification using Subjective Distant Supervision",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\102.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1701.03051.txt"
+}

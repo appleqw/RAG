@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_2001.06286",
+  "split": "train",
+  "title": "RobBERT: a Dutch RoBERTa-based Language Model",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\107.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_2001.06286.txt"
+}

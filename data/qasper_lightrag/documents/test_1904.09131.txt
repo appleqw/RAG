@@ -1,0 +1,286 @@
+[PARA_ID=test_1904.09131::TITLE]
+[SECTION=Title]
+[ROLE=title]
+OpenTapioca: Lightweight Entity Linking for Wikidata
+
+
+[PARA_ID=test_1904.09131::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+We propose a simple Named Entity Linking system that can be trained from Wikidata only. This demonstrates the strengths and weaknesses of this data source for this task and provides an easily reproducible baseline to compare other systems against. Our model is lightweight to train, to run and to keep synchronous with Wikidata in real time.
+
+
+[PARA_ID=test_1904.09131::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+Named Entity Linking is the task of detecting mentions of entities from a knowledge base in free text, as illustrated in Figure 1 .
+
+
+[PARA_ID=test_1904.09131::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Most of the entity linking literature focuses on target knowledge bases which are derived from Wikipedia, such as DBpedia BIBREF0 or YAGO BIBREF1 . These bases are curated automatically by harvesting information from the info-boxes and categories on each Wikipedia page and are therefore not editable directly.
+
+
+[PARA_ID=test_1904.09131::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+Wikidata BIBREF2 is an editable, multilingual knowledge base which has recently gained popularity as a target database for entity linking BIBREF3 , BIBREF4 , BIBREF5 , BIBREF6 . As these new approaches to entity linking also introduce novel learning methods, it is hard to tell apart the benefits that come from the new models and those which come from the choice of knowledge graph and the quality of its data.
+
+
+[PARA_ID=test_1904.09131::S0::P3]
+[SECTION=Introduction]
+[ROLE=introduction]
+We review the main differences between Wikidata and static knowledge bases extracted from Wikipedia, and analyze their implactions for entity linking. We illustrate these differences by building a simple entity linker, OpenTapioca, which only uses data from Wikidata, and show that it is competitive with other systems with access to larger data sources for some tasks. OpenTapioca can be trained easily from a Wikidata dump only, and can be efficiently kept up to date in real time as Wikidata evolves. We also propose tools to adapt existing entity linking datasets to Wikidata, and offer a new entity linking dataset, consisting of affiliation strings extracted from research articles.
+
+
+[PARA_ID=test_1904.09131::S1::P0]
+[SECTION=Particularities of Wikidata]
+[ROLE=dataset]
+Wikidata is a wiki itself, meaning that it can be edited by anyone, but differs from usual wikis by its data model: information about an entity can only be input as structured data, in a format that is similar to RDF.
+
+
+[PARA_ID=test_1904.09131::S1::P1]
+[SECTION=Particularities of Wikidata]
+[ROLE=dataset]
+Wikidata stores information about the world in a collection of items, which are structured wiki pages. Items are identified by ther Q-id, such as Q40469, and they are made of several data fields. The label stores the preferred name for the entity. It is supported by a description, a short phrase describing the item to disambiguate it from namesakes, and aliases are alternate names for the entity. These three fields are stored separately for each language supported by Wikidata. Items also hold a collection of statements: these are RDF-style claims which have the item as subject. They can be backed by references and be made more precise with qualifiers, which all rely on a controlled vocabulary of properties (similar to RDF predicates). Finally, items can have site links, connecting them to the corresponding page for the entity in other Wikimedia projects (such as Wikipedia). Note that Wikidata items to not need to be associated with any Wikipedia page: in fact, Wikidata's policy on the notability of the subjects it covers is much more permissive than in Wikipedia. For a more detailed introduction to Wikidata's data model we refer the reader to BIBREF2 , BIBREF7 .
+
+
+[PARA_ID=test_1904.09131::S1::P2]
+[SECTION=Particularities of Wikidata]
+[ROLE=dataset]
+Our goal is to evaluate the usefulness of this crowdsourced structured data for entity linking. We will therefore refrain from augmenting it with any external data (such as phrases and topical information extracted from Wikipedia pages), as is generally done when working with DBpedia or YAGO. By avoiding a complex mash-up of data coming from disparate sources, our entity linking system is also simpler and easier to reproduce. Finally, it is possible keep OpenTapioca in real-time synchronization with the live version of Wikidata, with a lag of a few seconds only. This means that users are able to fix or improve the knowledge graph, for instance by adding a missing alias on an item, and immediately see the benefits on their entity linking task. This constrasts with all other systems we are aware of, where the user either cannot directly intervene on the underlying data, or there is a significant delay in propagating these updates to the entity linking system.
+
+
+[PARA_ID=test_1904.09131::S2::P0]
+[SECTION=Related work]
+[ROLE=background]
+We review the dominant architecture of entity linking heuristics following BIBREF8 , and assess its applicability to Wikidata.
+
+
+[PARA_ID=test_1904.09131::S2::P1]
+[SECTION=Related work]
+[ROLE=background]
+Entities in the knowledge base are associated with a set (or probability distribution) of possible surface forms. Given a text to annotate, candidate entities are generated by looking for occurrences of their surface forms in the text. Because of homonymy, many of these candidate occurrences turn out to be false matches, so a classifier is used to predict their correctness. We can group the features they tend to use in the following categories:
+
+
+[PARA_ID=test_1904.09131::S3::P0]
+[SECTION=Local compatibility]
+[ROLE=other]
+These features compare the phrase to annotate with the known surface forms for the entity. Collecting such forms is often done by extracting mentions from Wikipedia BIBREF9 . Link labels, redirects, disambiguation pages and bold text in abstracts can all be useful to discover alternate names for an entity. It is also possible to crawl the web for Wikipedia links to improve the coverage, often at the expense of data quality BIBREF10 .
+
+
+[PARA_ID=test_1904.09131::S3::P1]
+[SECTION=Local compatibility]
+[ROLE=other]
+Beyond collecting a set of possible surface forms, these approaches count the number of times an entity $e$ was mentioned by a phrase $w$ . This makes it possible to use a Bayesian methodology: the compatibility of a candidate entity $e$ with a given mention $w$ is $P(e | w) = \frac{P(e,w)}{P(w)}$ , which can be estimated from the statistics collected.
+
+
+[PARA_ID=test_1904.09131::S3::P2]
+[SECTION=Local compatibility]
+[ROLE=other]
+In Wikidata, items have labels and aliases in multiple languages. As this information is directly curated by editors, these phrases tend to be of high quality. However, they do not come with occurence counts. As items link to each other using their Wikidata identifiers only, it is not possible to compare the number of times USA was used to refer United States of America (Q30) or to United States Army (Q9212) inside Wikidata.
+
+
+[PARA_ID=test_1904.09131::S3::P3]
+[SECTION=Local compatibility]
+[ROLE=other]
+Unlike Wikipedia's page titles which must be unique in a given language, two Wikidata items can have the same label in the same language. For instance Curry is the English label of both the item about the Curry programming language (Q2368856) and the item about the village in Alaska (Q5195194), and the description field is used to disambiguate them.
+
+
+[PARA_ID=test_1904.09131::S3::P4]
+[SECTION=Local compatibility]
+[ROLE=other]
+Manual curation of surface forms implies a fairly narrow coverage, which can be an issue for general purpose entity linking. For instance, people are commonly refered to with their given or family name only, and these names are not systematically added as aliases: at the time of writing, Trump is an alias for Donald Trump (Q22686), but Cameron is not an alias for David Cameron (Q192). As a Wikidata editor, the main incentive to add aliases to an item is to make it easier to find the item with Wikidata's auto-suggest field, so that it can be edited or linked to more easily. Aliases are not designed to offer a complete set of possible surface forms found in text: for instance, adding common mispellings of a name is discouraged.
+
+
+[PARA_ID=test_1904.09131::S3::P5]
+[SECTION=Local compatibility]
+[ROLE=other]
+Although Wikidata makes it impossible to count how often a particular label or alias is used to refer to an entity, these surface forms are carefully curated by the community. They are therefore fairly reliable.
+
+
+[PARA_ID=test_1904.09131::S3::P6]
+[SECTION=Local compatibility]
+[ROLE=other]
+Given an entity $e$ and a phrase $d[s]$ , we need to compute $p(e|
+d[s])$ . Having no access to such a probability distribution, we choose to approximate this quantity by $\frac{p(e)}{p(d[s])}$ , where $p(e)$ is the probability that $e$ is linked to, and $p(d[s])$ is the probability that $d[s]$ occurs in a text. In other words, we estimate the popularity of the entity and the commonness of the phrase separately.
+
+
+[PARA_ID=test_1904.09131::S3::P7]
+[SECTION=Local compatibility]
+[ROLE=other]
+We estimate the popularity of an entity $e$ by a log-linear combination of its number of statements $n_e$ , site links $s_e$ and its PageRank $r(e)$ . The PageRank is computed on the entire Wikidata using statement values and qualifiers as edges.
+
+
+[PARA_ID=test_1904.09131::S3::P8]
+[SECTION=Local compatibility]
+[ROLE=other]
+The probability $p(d[s])$ is estimated by a simple unigram language model that can be trained either on any large unannotated dataset.
+
+
+[PARA_ID=test_1904.09131::S3::P9]
+[SECTION=Local compatibility]
+[ROLE=other]
+The local compatibility is therefore represented by a vector of features $F(e,w)$ and the local compatibility is computed as follows, where $\lambda $ is a weights vector: $
+F(e,w) &= ( -\log p(d[s]), \log p(e) , n_e, s_e, 1 ) \\
+p(e|d[s]) &\propto e^{F(e,w) \cdot \lambda }
+$
+
+
+[PARA_ID=test_1904.09131::S4::P0]
+[SECTION=Topic similarity]
+[ROLE=other]
+The compatibility of the topic of a candidate entity with the rest of the document is traditionally estimated by similarity measures from information retrieval such as TFIDF BIBREF11 , BIBREF12 or keyword extraction BIBREF13 , BIBREF14 , BIBREF9 .
+
+
+[PARA_ID=test_1904.09131::S4::P1]
+[SECTION=Topic similarity]
+[ROLE=other]
+Wikidata items only consist of structured data, except in their descriptions. This makes it difficult to compute topical information using the methods above. Vector-based representations of entities can be extracted from the knowledge graph alone BIBREF15 , BIBREF16 , but it is not clear how to compare them to topic representations for plain text, which would be computed differently. In more recent work, neural word embeddings were used to represent topical information for both text and entities BIBREF17 , BIBREF6 , BIBREF18 . This requires access to large amounts of text both to train the word vectors and to derive the entity vectors from them. These vectors have been shown to encode significant semantic information by themselves BIBREF19 , so we refrain from using them in this study.
+
+
+[PARA_ID=test_1904.09131::S5::P0]
+[SECTION=Mapping coherence]
+[ROLE=other]
+Entities mentioned in the same context are often topically related, therefore it is useful not to treat linking decisions in isolation but rather to try to maximize topical coherence in the chosen items. This is the issue on which entity linking systems differ the most as it is harder to model.
+
+
+[PARA_ID=test_1904.09131::S5::P1]
+[SECTION=Mapping coherence]
+[ROLE=other]
+First, we need to estimate the topical coherence of a sequence of linking decisions. This is often done by first defining a pairwise relatedness score between the target entities. For instance, a popular metric introduced by BIBREF20 considers the set of wiki links $|a|, |b|$ made from or to two entities $a$ , $b$ and computes their relatedness: $ \text{rel}(a,b) = 1 - \frac{\log (\max (|a|,|b|)) - \log (|a| \cap |b|)}{\log (|K|) - \log (\min (|a|,|b|))}$
+
+
+[PARA_ID=test_1904.09131::S5::P2]
+[SECTION=Mapping coherence]
+[ROLE=other]
+where $|K|$ is the number of entities in the knowledge base.
+
+
+[PARA_ID=test_1904.09131::S5::P3]
+[SECTION=Mapping coherence]
+[ROLE=other]
+When linking to Wikidata instead of Wikipedia, it is tempting to reuse these heuristics, replacing wikilinks by statements. However, Wikidata's linking structure is quite different from Wikipedia: statements are generally a lot sparser than links and they have a precise semantic meaning, as editors are restricted by the available properties when creating new statements. We propose in the next section a similarity measure that we find to perform well experimentally.
+
+
+[PARA_ID=test_1904.09131::S5::P4]
+[SECTION=Mapping coherence]
+[ROLE=other]
+Once a notion of semantic similarity is chosen, we need to integrate it in the inference process. Most approaches build a graph of candidate entities, where edges indicate semantic relatedness: the difference between the heuristics lie in the way this graph is used for the matching decisions. BIBREF21 use an approximate algorithm to find the densest subgraph of the semantic graph. This determines choices of entities for each mention. In other approaches, the initial evidence given by the local compatibility score is propagated along the edges of the semantic graph BIBREF14 , BIBREF22 or aggregated at a global level with a Conditional Random Field BIBREF17 .
+
+
+[PARA_ID=test_1904.09131::S6::P0]
+[SECTION=OpenTapioca: an entity linking model for Wikidata]
+[ROLE=method]
+We propose a model that adapts previous approaches to Wikidata. Let $d$ be a document (a piece of text). A spot $s \in d$ is a pair of start and end positions in $d$ . It defines a phrase $d[s]$ , and a set of candidate entities $E[s]$ : those are all Wikidata items for which $d[s]$ is a label or alias. Given two spots $s, s^{\prime }$ we denote by $|s - s^{\prime }|$ the number of characters between them. We build a binary classifier which predicts for each $s \in d$ and $e \in E[s]$ if $s \in d$0 should be linked to $s \in d$1 .
+
+
+[PARA_ID=test_1904.09131::S7::P0]
+[SECTION=Semantic similarity]
+[ROLE=other]
+The issue with the features above is that they ignore the context in which a mention in found. To make it context-sensitive, we adapt the approach of BIBREF22 to our setup. The general idea is to define a graph on the candidate entities, linking candidate entities which are semantically related, and then find a combination of candidate entities which have both high local compatibility and which are densely related in the graph.
+
+
+[PARA_ID=test_1904.09131::S7::P1]
+[SECTION=Semantic similarity]
+[ROLE=other]
+For each pair of entities $e, e^{\prime }$ we define a similarity metric $s(e,e^{\prime })$ . Let $l(e)$ be the set of items that $e$ links to in its statements. Consider a one-step random walks starting on $e$ , with probability $\beta $ to stay on $e$ and probability $\frac{1-\beta }{|l(e)|}$ to reach one of the linked items. We define $s(e,e^{\prime })$ as the probability that two such one-step random walks starting from $e$ and $s(e,e^{\prime })$0 end up on the same item. This can be computed explicitly as $s(e,e^{\prime })$1
+
+
+[PARA_ID=test_1904.09131::S7::P2]
+[SECTION=Semantic similarity]
+[ROLE=other]
+We then build a weighted graph $G_d$ whose vertices are pairs $(s \in d, e \in E[s])$ . In other words, we add a vertex for each candidate entity at a given spot. We fix a maximum distance $D$ for edges: vertices $(s,e)$ and $(s^{\prime },e^{\prime })$ can only be linked if $|s - s^{\prime }| \le D$ and $s \ne s^{\prime }$ . In this case, we define the weight of such an edge as $(\eta + s(e,e^{\prime }))\frac{D - |s - s^{\prime }|}{D}$ , where $\eta $ is a smoothing parameter. In other words, the edge weight is proportional to the smoothed similarity between the entities, discounted by the distance between the mentions.
+
+
+[PARA_ID=test_1904.09131::S7::P3]
+[SECTION=Semantic similarity]
+[ROLE=other]
+The weighted graph $G_d$ can be represented as an adjacency matrix. We transform it into a column-stochastic matrix $M_d$ by normalizing its columns to sum to one. This defines a Markov chain on the candidate entities, that we will use to propagate the local evidence.
+
+
+[PARA_ID=test_1904.09131::S8::P0]
+[SECTION=Classifying entities in context]
+[ROLE=other]
+BIBREF22 first combine the local features into a local evidence score, and then spread this local evidence using the Markov chain:
+
+
+[PARA_ID=test_1904.09131::S8::P1]
+[SECTION=Classifying entities in context]
+[ROLE=other]
+$$ 
+G(d) = (\alpha I + (1 - \alpha ) M_d)^k \cdot LC(d)$$   (Eq. 14)
+
+
+[PARA_ID=test_1904.09131::S8::P2]
+[SECTION=Classifying entities in context]
+[ROLE=other]
+We propose a variant of this approach, where each individual local compatibility feature is propagated independently along the Markov chain. Let $F$ be the matrix of all local features for each candidate entity: $F = (F(e_1,d[s_1]),
+\dots , F(e_n, d[s_n]))$ . After $k$ iterations in the Markov chain, this defines features $M_d^k F$ . Rather than relying on these features for a fixed number of steps $k$ , we record the features at each step, which defines the vector $(F, M_d \cdot F, M_d^2 \cdot F, \dots , M_d^k \cdot F)$
+
+
+[PARA_ID=test_1904.09131::S8::P3]
+[SECTION=Classifying entities in context]
+[ROLE=other]
+This alleviates the need for an $\alpha $ parameter while keeping the number of features small. We train a linear support vector classifier on these features and this defines the final score of each candidate entity. For each spot, our system picks the highest-scoring candidate entity that the classifier predicts as a match, if any.
+
+
+[PARA_ID=test_1904.09131::S9::P0]
+[SECTION=Experimental setup]
+[ROLE=experiment]
+Most entity linking datasets are annotated against DBpedia or YAGO. Wikidata contains items which do not have any corresponding Wikipedia article (in any language), so these items do not have any DBpedia or YAGO URI either. Therefore, converting an entity linking dataset from DBpedia to Wikidata requires more effort than simply following owl:sameAs links: we also need to annotate mentions of Wikidata items which do not have a corresponding DBpedia URI.
+
+
+[PARA_ID=test_1904.09131::S9::P1]
+[SECTION=Experimental setup]
+[ROLE=experiment]
+We used the RSS-500 dataset of news excerpts annotated against DBpedia and encoded in NIF format BIBREF23 . We first translated all DBpedia URIs to Wikidata items. Then, we used OpenRefine BIBREF24 to extract the entities marked not covered by DBpedia and matched them against Wikidata. After human review, this added 63 new links to the 524 converted from DBpedia (out of 476 out-of-KB entities).
+
+
+[PARA_ID=test_1904.09131::S9::P2]
+[SECTION=Experimental setup]
+[ROLE=experiment]
+We also annotated a new dataset from scratch. The ISTEX dataset consists of one thousand author affiliation strings extracted from research articles and exposed by the ISTEX text and data mining service. In this dataset, only 64 of the 2,624 Wikidata mentions do not have a corresponding DBpedia URI.
+
+
+[PARA_ID=test_1904.09131::S9::P3]
+[SECTION=Experimental setup]
+[ROLE=experiment]
+We use the Wikidata JSON dump of 2018-02-24 for our experiments, indexed with Solr (Lucene). We restrict the index to humans, organizations and locations, by selecting only items whose type was a subclass of (P279) human (Q5), organization (Q43229) or geographical object (Q618123). Labels and aliases in all languages are added to a case-sensitive FST index.
+
+
+[PARA_ID=test_1904.09131::S9::P4]
+[SECTION=Experimental setup]
+[ROLE=experiment]
+We trained our classifier and its hyper-parameters by five-fold cross-validation on the training sets of the ISTEX and RSS datasets. We used GERBIL BIBREF23 to evaluate OpenTapioca against other approaches. We report the InKB micro and macro F1 scores on test sets, with GERBIL's weak annotation match method.
+
+
+[PARA_ID=test_1904.09131::S10::P0]
+[SECTION=Conclusion]
+[ROLE=conclusion]
+The surface forms curated by Wikidata editors are sufficient to reach honourable recall, without the need to expand them with mentions extracted from Wikipedia. Our restriction to people, locations and organizations probably helps in this regard and we anticipate worse performance for broader domains. Our approach works best for scientific affiliations, where spelling is more canonical than in newswire. The availability of Twitter identifiers directly in Wikidata helps us to reach acceptable performance in this domain. The accuracy degrades on longer texts which require relying more on the ambiant topical context. In future work, we would like to explore the use of entity embeddings to improve our approach in this regard.
+
+
+[PARA_ID=test_1904.09131::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Figure 1: Example of an annotated sentence
+
+
+[PARA_ID=test_1904.09131::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Figure 2: F1 scores on test datasets
+
+
+[PARA_ID=test_1904.09131::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 1-Figure1-1.png
+
+
+[PARA_ID=test_1904.09131::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Figure2-1.png

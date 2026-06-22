@@ -1,0 +1,7 @@
+{
+  "paper_id": "test_1909.09070",
+  "split": "test",
+  "title": "Look, Read and Enrich - Learning from Scientific Figures and their Captions",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\test\\11.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\test_1909.09070.txt"
+}

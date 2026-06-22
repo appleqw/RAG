@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1909.06762",
+  "split": "train",
+  "title": "Entity-Consistent End-to-end Task-Oriented Dialogue System with KB Retriever",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\113.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1909.06762.txt"
+}

@@ -1,0 +1,622 @@
+[PARA_ID=train_1910.05456::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Acquisition of Inflectional Morphology in Artificial Neural Networks With Prior Knowledge
+
+
+[PARA_ID=train_1910.05456::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+How does knowledge of one language's morphology influence learning of inflection rules in a second one? In order to investigate this question in artificial neural network models, we perform experiments with a sequence-to-sequence architecture, which we train on different combinations of eight source and three target languages. A detailed analysis of the model outputs suggests the following conclusions: (i) if source and target language are closely related, acquisition of the target language's inflectional morphology constitutes an easier task for the model; (ii) knowledge of a prefixing (resp. suffixing) language makes acquisition of a suffixing (resp. prefixing) language's morphology more challenging; and (iii) surprisingly, a source language which exhibits an agglutinative morphology simplifies learning of a second language's inflectional morphology, independent of their relatedness.
+
+
+[PARA_ID=train_1910.05456::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+A widely agreed-on fact in language acquisition research is that learning of a second language (L2) is influenced by a learner's native language (L1) BIBREF0, BIBREF1. A language's morphosyntax seems to be no exception to this rule BIBREF2, but the exact nature of this influence remains unknown. For instance, it is unclear whether it is constraints imposed by the phonological or by the morphosyntactic attributes of the L1 that are more important during the process of learning an L2's morphosyntax.
+
+
+[PARA_ID=train_1910.05456::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+Within the area of natural language processing (NLP) research, experimenting on neural network models just as if they were human subjects has recently been gaining popularity BIBREF3, BIBREF4, BIBREF5. Often, so-called probing tasks are used, which require a specific subset of linguistic knowledge and can, thus, be leveraged for qualitative evaluation. The goal is to answer the question: What do neural networks learn that helps them to succeed in a given task?
+
+
+[PARA_ID=train_1910.05456::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+Neural network models, and specifically sequence-to-sequence models, have pushed the state of the art for morphological inflection – the task of learning a mapping from lemmata to their inflected forms – in the last years BIBREF6. Thus, in this work, we experiment on such models, asking not what they learn, but, motivated by the respective research on human subjects, the related question of how what they learn depends on their prior knowledge. We manually investigate the errors made by artificial neural networks for morphological inflection in a target language after pretraining on different source languages. We aim at finding answers to two main questions: (i) Do errors systematically differ between source languages? (ii) Do these differences seem explainable, given the properties of the source and target languages? In other words, we are interested in exploring if and how L2 acquisition of morphological inflection depends on the L1, i.e., the "native language", in neural network models.
+
+
+[PARA_ID=train_1910.05456::S0::P3]
+[SECTION=Introduction]
+[ROLE=introduction]
+To this goal, we select a diverse set of eight source languages from different language families – Basque, French, German, Hungarian, Italian, Navajo, Turkish, and Quechua – and three target languages – English, Spanish and Zulu. We pretrain a neural sequence-to-sequence architecture on each of the source languages and then fine-tune the resulting models on small datasets in each of the target languages. Analyzing the errors made by the systems, we find that (i) source and target language being closely related simplifies the successful learning of inflection in the target language, (ii) the task is harder to learn in a prefixing language if the source language is suffixing – as well as the other way around, and (iii) a source language which exhibits an agglutinative morphology simplifies learning of a second language's inflectional morphology.
+
+
+[PARA_ID=train_1910.05456::S1::P0]
+[SECTION=Task]
+[ROLE=other]
+Many of the world's languages exhibit rich inflectional morphology: the surface form of an individual lexical entry changes in order to express properties such as person, grammatical gender, or case. The citation form of a lexical entry is referred to as the lemma. The set of all possible surface forms or inflections of a lemma is called its paradigm. Each inflection within a paradigm can be associated with a tag, i.e., 3rdSgPres is the morphological tag associated with the inflection dances of the English lemma dance. We display the paradigms of dance and eat in Table TABREF1.
+
+
+[PARA_ID=train_1910.05456::S1::P1]
+[SECTION=Task]
+[ROLE=other]
+The presence of rich inflectional morphology is problematic for NLP systems as it increases word form sparsity. For instance, while English verbs can have up to 5 inflected forms, Archi verbs have thousands BIBREF7, even by a conservative count. Thus, an important task in the area of morphology is morphological inflection BIBREF8, BIBREF9, which consists of mapping a lemma to an indicated inflected form. An (irregular) English example would be
+
+
+[PARA_ID=train_1910.05456::S1::P2]
+[SECTION=Task]
+[ROLE=other]
+with PAST being the target tag, denoting the past tense form. Additionally, a rich inflectional morphology is also challenging for L2 language learners, since both rules and their exceptions need to be memorized.
+
+
+[PARA_ID=train_1910.05456::S1::P3]
+[SECTION=Task]
+[ROLE=other]
+In NLP, morphological inflection has recently frequently been cast as a sequence-to-sequence problem, where the sequence of target (sub-)tags together with the sequence of input characters constitute the input sequence, and the characters of the inflected word form the output. Neural models define the state of the art for the task and obtain high accuracy if an abundance of training data is available. Here, we focus on learning of inflection from limited data if information about another language's morphology is already known. We, thus, loosely simulate an L2 learning setting.
+
+
+[PARA_ID=train_1910.05456::S2::P0]
+[SECTION=Task ::: Formal definition.]
+[ROLE=other]
+Let ${\cal M}$ be the paradigm slots which are being expressed in a language, and $w$ a lemma in that language. We then define the paradigm $\pi $ of $w$ as:
+
+
+[PARA_ID=train_1910.05456::S2::P1]
+[SECTION=Task ::: Formal definition.]
+[ROLE=other]
+$f_k[w]$ denotes an inflected form corresponding to tag $t_{k}$, and $w$ and $f_k[w]$ are strings consisting of letters from an alphabet $\Sigma $.
+
+
+[PARA_ID=train_1910.05456::S2::P2]
+[SECTION=Task ::: Formal definition.]
+[ROLE=other]
+The task of morphological inflection consists of predicting a missing form $f_i[w]$ from a paradigm, given the lemma $w$ together with the tag $t_i$.
+
+
+[PARA_ID=train_1910.05456::S3::P0]
+[SECTION=Model ::: Pointer–Generator Network]
+[ROLE=method]
+The models we experiment with are based on a pointer–generator network architecture BIBREF10, BIBREF11, i.e., a recurrent neural network (RNN)-based sequence-to-sequence network with attention and a copy mechanism. A standard sequence-to-sequence model BIBREF12 has been shown to perform well for morphological inflection BIBREF13 and has, thus, been subject to cognitively motivated experiments BIBREF14 before. Here, however, we choose the pointer–generator variant of sharma-katrapati-sharma:2018:K18-30, since it performs better in low-resource settings, which we will assume for our target languages. We will explain the model shortly in the following and refer the reader to the original paper for more details.
+
+
+[PARA_ID=train_1910.05456::S4::P0]
+[SECTION=Model ::: Pointer–Generator Network ::: Encoders.]
+[ROLE=method]
+Our architecture employs two separate encoders, which are both bi-directional long short-term memory (LSTM) networks BIBREF15: The first processes the morphological tags which describe the desired target form one by one. The second encodes the sequence of characters of the input word.
+
+
+[PARA_ID=train_1910.05456::S5::P0]
+[SECTION=Model ::: Pointer–Generator Network ::: Attention.]
+[ROLE=method]
+Two separate attention mechanisms are used: one per encoder LSTM. Taking all respective encoder hidden states as well as the current decoder hidden state as input, each of them outputs a so-called context vector, which is a weighted sum of all encoder hidden states. The concatenation of the two individual context vectors results in the final context vector $c_t$, which is the input to the decoder at time step $t$.
+
+
+[PARA_ID=train_1910.05456::S6::P0]
+[SECTION=Model ::: Pointer–Generator Network ::: Decoder.]
+[ROLE=method]
+Our decoder consists of a uni-directional LSTM. Unlike a standard sequence-to-sequence model, a pointer–generator network is not limited to generating characters from the vocabulary to produce the output. Instead, the model gives certain probability to copying elements from the input over to the output. The probability of a character $y_t$ at time step $t$ is computed as a sum of the probability of $y_t$ given by the decoder and the probability of copying $y_t$, weighted by the probabilities of generating and copying:
+
+
+[PARA_ID=train_1910.05456::S6::P1]
+[SECTION=Model ::: Pointer–Generator Network ::: Decoder.]
+[ROLE=method]
+$p_{\textrm {dec}}(y_t)$ is calculated as an LSTM update and a projection of the decoder state to the vocabulary, followed by a softmax function. $p_{\textrm {copy}}(y_t)$ corresponds to the attention weights for each input character. The model computes the probability $\alpha $ with which it generates a new output character as
+
+
+[PARA_ID=train_1910.05456::S6::P2]
+[SECTION=Model ::: Pointer–Generator Network ::: Decoder.]
+[ROLE=method]
+for context vector $c_t$, decoder state $s_t$, embedding of the last output $y_{t-1}$, weights $w_c$, $w_s$, $w_y$, and bias vector $b$. It has been shown empirically that the copy mechanism of the pointer–generator network architecture is beneficial for morphological generation in the low-resource setting BIBREF16.
+
+
+[PARA_ID=train_1910.05456::S7::P0]
+[SECTION=Model ::: Pretraining and Finetuning]
+[ROLE=method]
+Pretraining and successive fine-tuning of neural network models is a common approach for handling of low-resource settings in NLP. The idea is that certain properties of language can be learned either from raw text, related tasks, or related languages. Technically, pretraining consists of estimating some or all model parameters on examples which do not necessarily belong to the final target task. Fine-tuning refers to continuing training of such a model on a target task, whose data is often limited. While the sizes of the pretrained model parameters usually remain the same between the two phases, the learning rate or other details of the training regime, e.g., dropout, might differ. Pretraining can be seen as finding a suitable initialization of model parameters, before training on limited amounts of task- or language-specific examples.
+
+
+[PARA_ID=train_1910.05456::S7::P1]
+[SECTION=Model ::: Pretraining and Finetuning]
+[ROLE=method]
+In the context of morphological generation, pretraining in combination with fine-tuning has been used by kann-schutze-2018-neural, which proposes to pretrain a model on general inflection data and fine-tune on examples from a specific paradigm whose remaining forms should be automatically generated. Famous examples for pretraining in the wider area of NLP include BERT BIBREF17 or GPT-2 BIBREF18: there, general properties of language are learned using large unlabeled corpora.
+
+
+[PARA_ID=train_1910.05456::S7::P2]
+[SECTION=Model ::: Pretraining and Finetuning]
+[ROLE=method]
+Here, we are interested in pretraining as a simulation of familiarity with a native language. By investigating a fine-tuned model we ask the question: How does extensive knowledge of one language influence the acquisition of another?
+
+
+[PARA_ID=train_1910.05456::S8::P0]
+[SECTION=Experimental Design ::: Target Languages]
+[ROLE=experiment]
+We choose three target languages.
+
+
+[PARA_ID=train_1910.05456::S8::P1]
+[SECTION=Experimental Design ::: Target Languages]
+[ROLE=experiment]
+English (ENG) is a morphologically impoverished language, as far as inflectional morphology is concerned. Its verbal paradigm only consists of up to 5 different forms and its nominal paradigm of only up to 2. However, it is one of the most frequently spoken and taught languages in the world, making its acquisition a crucial research topic.
+
+
+[PARA_ID=train_1910.05456::S8::P2]
+[SECTION=Experimental Design ::: Target Languages]
+[ROLE=experiment]
+Spanish (SPA), in contrast, is morphologically rich, and disposes of much larger verbal paradigms than English. Like English, it is a suffixing language, and it additionally makes use of internal stem changes (e.g., o $\rightarrow $ ue).
+
+
+[PARA_ID=train_1910.05456::S8::P3]
+[SECTION=Experimental Design ::: Target Languages]
+[ROLE=experiment]
+Since English and Spanish are both Indo-European languages, and, thus, relatively similar, we further add a third, unrelated target language. We choose Zulu (ZUL), a Bantoid language. In contrast to the first two, it is strongly prefixing.
+
+
+[PARA_ID=train_1910.05456::S9::P0]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+For pretraining, we choose languages with different degrees of relatedness and varying morphological similarity to English, Spanish, and Zulu. We limit our experiments to languages which are written in Latin script.
+
+
+[PARA_ID=train_1910.05456::S9::P1]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+As an estimate for morphological similarity we look at the features from the Morphology category mentioned in The World Atlas of Language Structures (WALS). An overview of the available features as well as the respective values for our set of languages is shown in Table TABREF13.
+
+
+[PARA_ID=train_1910.05456::S9::P2]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+We decide on Basque (EUS), French (FRA), German (DEU), Hungarian (HUN), Italian (ITA), Navajo (NAV), Turkish (TUR), and Quechua (QVH) as source languages.
+
+
+[PARA_ID=train_1910.05456::S9::P3]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+Basque is a language isolate. Its inflectional morphology makes similarly frequent use of prefixes and suffixes, with suffixes mostly being attached to nouns, while prefixes and suffixes can both be employed for verbal inflection.
+
+
+[PARA_ID=train_1910.05456::S9::P4]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+French and Italian are Romance languages, and thus belong to the same family as the target language Spanish. Both are suffixing and fusional languages.
+
+
+[PARA_ID=train_1910.05456::S9::P5]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+German, like English, belongs to the Germanic language family. It is a fusional, predominantly suffixing language and, similarly to Spanish, makes use of stem changes.
+
+
+[PARA_ID=train_1910.05456::S9::P6]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+Hungarian, a Finno-Ugric language, and Turkish, a Turkic language, both exhibit an agglutinative morphology, and are predominantly suffixing. They further have vowel harmony systems.
+
+
+[PARA_ID=train_1910.05456::S9::P7]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+Navajo is an Athabaskan language and the only source language which is strongly prefixing. It further exhibits consonant harmony among its sibilants BIBREF19, BIBREF20.
+
+
+[PARA_ID=train_1910.05456::S9::P8]
+[SECTION=Experimental Design ::: Source Languages]
+[ROLE=experiment]
+Finally, Quechua, a Quechuan language spoken in South America, is again predominantly suffixing and unrelated to all of our target languages.
+
+
+[PARA_ID=train_1910.05456::S10::P0]
+[SECTION=Experimental Design ::: Hyperparameters and Data]
+[ROLE=dataset]
+We mostly use the default hyperparameters by sharma-katrapati-sharma:2018:K18-30. In particular, all RNNs have one hidden layer of size 100, and all input and output embeddings are 300-dimensional.
+
+
+[PARA_ID=train_1910.05456::S10::P1]
+[SECTION=Experimental Design ::: Hyperparameters and Data]
+[ROLE=dataset]
+For optimization, we use ADAM BIBREF21. Pretraining on the source language is done for exactly 50 epochs. To obtain our final models, we then fine-tune different copies of each pretrained model for 300 additional epochs for each target language. We employ dropout BIBREF22 with a coefficient of 0.3 for pretraining and, since that dataset is smaller, with a coefficient of 0.5 for fine-tuning.
+
+
+[PARA_ID=train_1910.05456::S10::P2]
+[SECTION=Experimental Design ::: Hyperparameters and Data]
+[ROLE=dataset]
+We make use of the datasets from the CoNLL–SIGMORPHON 2018 shared task BIBREF9. The organizers provided a low, medium, and high setting for each language, with 100, 1000, and 10000 examples, respectively. For all L1 languages, we train our models on the high-resource datasets with 10000 examples. For fine-tuning, we use the low-resource datasets.
+
+
+[PARA_ID=train_1910.05456::S11::P0]
+[SECTION=Quantitative Results]
+[ROLE=result]
+In Table TABREF18, we show the final test accuracy for all models and languages. Pretraining on EUS and NAV results in the weakest target language inflection models for ENG, which might be explained by those two languages being unrelated to ENG and making at least partial use of prefixing, while ENG is a suffixing language (cf. Table TABREF13). In contrast, HUN and ITA yield the best final models for ENG. This is surprising, since DEU is the language in our experiments which is closest related to ENG.
+
+
+[PARA_ID=train_1910.05456::S11::P1]
+[SECTION=Quantitative Results]
+[ROLE=result]
+For SPA, again HUN performs best, followed closely by ITA. While the good performance of HUN as a source language is still unexpected, ITA is closely related to SPA, which could explain the high accuracy of the final model. As for ENG, pretraining on EUS and NAV yields the worst final models – importantly, accuracy is over $15\%$ lower than for QVH, which is also an unrelated language. This again suggests that the prefixing morphology of EUS and NAV might play a role.
+
+
+[PARA_ID=train_1910.05456::S11::P2]
+[SECTION=Quantitative Results]
+[ROLE=result]
+Lastly, for ZUL, all models perform rather poorly, with a minimum accuracy of 10.7 and 10.8 for the source languages QVH and EUS, respectively, and a maximum accuracy of 24.9 for a model pretrained on Turkish. The latter result hints at the fact that a regular and agglutinative morphology might be beneficial in a source language – something which could also account for the performance of models pretrained on HUN.
+
+
+[PARA_ID=train_1910.05456::S12::P0]
+[SECTION=Qualitative Results]
+[ROLE=result]
+For our qualitative analysis, we make use of the validation set. Therefore, we show validation set accuracies in Table TABREF19 for comparison. As we can see, the results are similar to the test set results for all language combinations. We manually annotate the outputs for the first 75 development examples for each source–target language combination. All found errors are categorized as belonging to one of the following categories.
+
+
+[PARA_ID=train_1910.05456::S13::P0]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+SUB(X): This error consists of a wrong substitution of one character with another. SUB(V) and SUB(C) denote this happening with a vowel or a consonant, respectively. Letters that differ from each other by an accent count as different vowels.
+
+
+[PARA_ID=train_1910.05456::S13::P1]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: decultared instead of decultured
+
+
+[PARA_ID=train_1910.05456::S13::P2]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+DEL(X): This happens when the system ommits a letter from the output. DEL(V) and DEL(C) refer to a missing vowel or consonant, respectively.
+
+
+[PARA_ID=train_1910.05456::S13::P3]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: firte instead of firtle
+
+
+[PARA_ID=train_1910.05456::S13::P4]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+NO_CHG(X): This error occurs when inflecting the lemma to the gold form requires a change of either a vowel (NO_CHG(V)) or a consonant (NO_CHG(C)), but this is missing in the predicted form.
+
+
+[PARA_ID=train_1910.05456::S13::P5]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: verto instead of vierto
+
+
+[PARA_ID=train_1910.05456::S13::P6]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+MULT: This describes cases where two or more errors occur in the stem. Errors concerning the affix are counted for separately.
+
+
+[PARA_ID=train_1910.05456::S13::P7]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: aconcoonaste instead of acondicionaste
+
+
+[PARA_ID=train_1910.05456::S13::P8]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+ADD(X): This error occurs when a letter is mistakenly added to the inflected form. ADD(V) refers to an unnecessary vowel, ADD(C) refers to an unnecessary consonant.
+
+
+[PARA_ID=train_1910.05456::S13::P9]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: compillan instead of compilan
+
+
+[PARA_ID=train_1910.05456::S13::P10]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+CHG2E(X): This error occurs when inflecting the lemma to the gold form requires a change of either a vowel (CHG2E(V)) or a consonant (CHG2E(C)), and this is done, but the resulting vowel or consonant is incorrect.
+
+
+[PARA_ID=train_1910.05456::S13::P11]
+[SECTION=Qualitative Results ::: Stem Errors]
+[ROLE=result]
+Example: propace instead of propague
+
+
+[PARA_ID=train_1910.05456::S14::P0]
+[SECTION=Qualitative Results ::: Affix Errors]
+[ROLE=result]
+AFF: This error refers to a wrong affix. This can be either a prefix or a suffix, depending on the correct target form.
+
+
+[PARA_ID=train_1910.05456::S14::P1]
+[SECTION=Qualitative Results ::: Affix Errors]
+[ROLE=result]
+Example: ezoJulayi instead of esikaJulayi
+
+
+[PARA_ID=train_1910.05456::S14::P2]
+[SECTION=Qualitative Results ::: Affix Errors]
+[ROLE=result]
+CUT: This consists of cutting too much of the lemma's prefix or suffix before attaching the inflected form's prefix or suffix, respectively.
+
+
+[PARA_ID=train_1910.05456::S14::P3]
+[SECTION=Qualitative Results ::: Affix Errors]
+[ROLE=result]
+Example: irradiseis instead of irradiaseis
+
+
+[PARA_ID=train_1910.05456::S15::P0]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+REFL: This happens when a reflective pronoun is missing in the generated form.
+
+
+[PARA_ID=train_1910.05456::S15::P1]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+Example: doliéramos instead of nos doliéramos
+
+
+[PARA_ID=train_1910.05456::S15::P2]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+REFL_LOC: This error occurs if the reflective pronouns appears at an unexpected position within the generated form.
+
+
+[PARA_ID=train_1910.05456::S15::P3]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+Example: taparsebais instead of os tapabais
+
+
+[PARA_ID=train_1910.05456::S15::P4]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+OVERREG: Overregularization errors occur when the model predicts a form which would be correct if the lemma's inflections were regular but they are not.
+
+
+[PARA_ID=train_1910.05456::S15::P5]
+[SECTION=Qualitative Results ::: Miscellaneous Errors]
+[ROLE=result]
+Example: underteach instead of undertaught
+
+
+[PARA_ID=train_1910.05456::S16::P0]
+[SECTION=Qualitative Results ::: Error Analysis: English]
+[ROLE=result]
+Table TABREF35 displays the errors found in the 75 first ENG development examples, for each source language. From Table TABREF19, we know that HUN $>$ ITA $>$ TUR $>$ DEU $>$ FRA $>$ QVH $>$ NAV $>$ EUS, and we get a similar picture when analyzing the first examples. Thus, especially keeping HUN and TUR in mind, we cautiously propose a first conclusion: familiarity with languages which exhibit an agglutinative morphology simplifies learning of a new language's morphology.
+
+
+[PARA_ID=train_1910.05456::S16::P1]
+[SECTION=Qualitative Results ::: Error Analysis: English]
+[ROLE=result]
+Looking at the types of errors, we find that EUS and NAV make the most stem errors. For QVH we find less, but still over 10 more than for the remaining languages. This makes it seem that models pretrained on prefixing or partly prefixing languages indeed have a harder time to learn ENG inflectional morphology, and, in particular, to copy the stem correctly. Thus, our second hypotheses is that familiarity with a prefixing language might lead to suspicion of needed changes to the part of the stem which should remain unaltered in a suffixing language. DEL(X) and ADD(X) errors are particularly frequent for EUS and NAV, which further suggests this conclusion.
+
+
+[PARA_ID=train_1910.05456::S16::P2]
+[SECTION=Qualitative Results ::: Error Analysis: English]
+[ROLE=result]
+Next, the relatively large amount of stem errors for QVH leads to our second hypothesis: language relatedness does play a role when trying to produce a correct stem of an inflected form. This is also implied by the number of MULT errors for EUS, NAV and QVH, as compared to the other languages.
+
+
+[PARA_ID=train_1910.05456::S16::P3]
+[SECTION=Qualitative Results ::: Error Analysis: English]
+[ROLE=result]
+Considering errors related to the affixes which have to be generated, we find that DEU, HUN and ITA make the fewest. This further suggests the conclusion that, especially since DEU is the language which is closest related to ENG, language relatedness plays a role for producing suffixes of inflected forms as well.
+
+
+[PARA_ID=train_1910.05456::S16::P4]
+[SECTION=Qualitative Results ::: Error Analysis: English]
+[ROLE=result]
+Our last observation is that many errors are not found at all in our data sample, e.g., CHG2E(X) or NO_CHG(C). This can be explained by ENG having a relatively poor inflectional morphology, which does not leave much room for mistakes.
+
+
+[PARA_ID=train_1910.05456::S17::P0]
+[SECTION=Qualitative Results ::: Error Analysis: Spanish]
+[ROLE=result]
+The errors committed for SPA are shown in Table TABREF37, again listed by source language. Together with Table TABREF19 it gets clear that SPA inflectional morphology is more complex than that of ENG: systems for all source languages perform worse.
+
+
+[PARA_ID=train_1910.05456::S17::P1]
+[SECTION=Qualitative Results ::: Error Analysis: Spanish]
+[ROLE=result]
+Similarly to ENG, however, we find that most stem errors happen for the source languages EUS and NAV, which is further evidence for our previous hypothesis that familiarity with prefixing languages impedes acquisition of a suffixing one. Especially MULT errors are much more frequent for EUS and NAV than for all other languages. ADD(X) happens a lot for EUS, while ADD(C) is also frequent for NAV. Models pretrained on either language have difficulties with vowel changes, which reflects in NO_CHG(V). Thus, we conclude that this phenomenon is generally hard to learn.
+
+
+[PARA_ID=train_1910.05456::S17::P2]
+[SECTION=Qualitative Results ::: Error Analysis: Spanish]
+[ROLE=result]
+Analyzing next the errors concerning affixes, we find that models pretrained on HUN, ITA, DEU, and FRA (in that order) commit the fewest errors. This supports two of our previous hypotheses: First, given that ITA and FRA are both from the same language family as SPA, relatedness seems to be benficial for learning of the second language. Second, the system pretrained on HUN performing well suggests again that a source language with an agglutinative, as opposed to a fusional, morphology seems to be beneficial as well.
+
+
+[PARA_ID=train_1910.05456::S18::P0]
+[SECTION=Qualitative Results ::: Error Analysis: Zulu]
+[ROLE=result]
+In Table TABREF39, the errors for Zulu are shown, and Table TABREF19 reveals the relative performance for different source languages: TUR $>$ HUN $>$ DEU $>$ ITA $>$ FRA $>$ NAV $>$ EUS $>$ QVH. Again, TUR and HUN obtain high accuracy, which is an additional indicator for our hypothesis that a source language with an agglutinative morphology facilitates learning of inflection in another language.
+
+
+[PARA_ID=train_1910.05456::S18::P1]
+[SECTION=Qualitative Results ::: Error Analysis: Zulu]
+[ROLE=result]
+Besides that, results differ from those for ENG and SPA. First of all, more mistakes are made for all source languages. However, there are also several finer differences. For ZUL, the model pretrained on QVH makes the most stem errors, in particular 4 more than the EUS model, which comes second. Given that ZUL is a prefixing language and QVH is suffixing, this relative order seems important. QVH also committs the highest number of MULT errors.
+
+
+[PARA_ID=train_1910.05456::S18::P2]
+[SECTION=Qualitative Results ::: Error Analysis: Zulu]
+[ROLE=result]
+The next big difference between the results for ZUL and those for ENG and SPA is that DEL(X) and ADD(X) errors, which previously have mostly been found for the prefixing or partially prefixing languages EUS and NAV, are now most present in the outputs of suffixing languages. Namely, DEL(C) occurs most for FRA and ITA, DEL(V) for FRA and QVH, and ADD(C) and ADD(V) for HUN. While some deletion and insertion errors are subsumed in MULT, this does not fully explain this difference. For instance, QVH has both the second most DEL(V) and the most MULT errors.
+
+
+[PARA_ID=train_1910.05456::S18::P3]
+[SECTION=Qualitative Results ::: Error Analysis: Zulu]
+[ROLE=result]
+The overall number of errors related to the affix seems comparable between models with different source languages. This weakly supports the hypothesis that relatedness reduces affix-related errors, since none of the pretraining languages in our experiments is particularly close to ZUL. However, we do find more CUT errors for HUN and TUR: again, these are suffixing, while CUT for the target language SPA mostly happened for the prefixing languages EUS and NAV.
+
+
+[PARA_ID=train_1910.05456::S19::P0]
+[SECTION=Qualitative Results ::: Limitations]
+[ROLE=result]
+A limitation of our work is that we only include languages that are written in Latin script. An interesting question for future work might, thus, regard the effect of disjoint L1 and L2 alphabets.
+
+
+[PARA_ID=train_1910.05456::S19::P1]
+[SECTION=Qualitative Results ::: Limitations]
+[ROLE=result]
+Furthermore, none of the languages included in our study exhibits a templatic morphology. We make this choice because data for templatic languages is currently mostly available in non-Latin alphabets. Future work could investigate languages with templatic morphology as source or target languages, if needed by mapping the language's alphabet to Latin characters.
+
+
+[PARA_ID=train_1910.05456::S19::P2]
+[SECTION=Qualitative Results ::: Limitations]
+[ROLE=result]
+Finally, while we intend to choose a diverse set of languages for this study, our overall number of languages is still rather small. This affects the generalizability of the results, and future work might want to look at larger samples of languages.
+
+
+[PARA_ID=train_1910.05456::S20::P0]
+[SECTION=Related Work ::: Neural network models for inflection.]
+[ROLE=background]
+Most research on inflectional morphology in NLP within the last years has been related to the SIGMORPHON and CoNLL–SIGMORPHON shared tasks on morphological inflection, which have been organized yearly since 2016 BIBREF6. Traditionally being focused on individual languages, the 2019 edition BIBREF23 contained a task which asked for transfer learning from a high-resource to a low-resource language. However, source–target pairs were predefined, and the question of how the source language influences learning besides the final accuracy score was not considered. Similarly to us, kyle performed a manual error analysis of morphological inflection systems for multiple languages. However, they did not investigate transfer learning, but focused on monolingual models.
+
+
+[PARA_ID=train_1910.05456::S20::P1]
+[SECTION=Related Work ::: Neural network models for inflection.]
+[ROLE=background]
+Outside the scope of the shared tasks, kann-etal-2017-one investigated cross-lingual transfer for morphological inflection, but was limited to a quantitative analysis. Furthermore, that work experimented with a standard sequence-to-sequence model BIBREF12 in a multi-task training fashion BIBREF24, while we pretrain and fine-tune pointer–generator networks. jin-kann-2017-exploring also investigated cross-lingual transfer in neural sequence-to-sequence models for morphological inflection. However, their experimental setup mimicked kann-etal-2017-one, and the main research questions were different: While jin-kann-2017-exploring asked how cross-lingual knowledge transfer works during multi-task training of neural sequence-to-sequence models on two languages, we investigate if neural inflection models demonstrate interesting differences in production errors depending on the pretraining language. Besides that, we differ in the artificial neural network architecture and language pairs we investigate.
+
+
+[PARA_ID=train_1910.05456::S21::P0]
+[SECTION=Related Work ::: Cross-lingual transfer in NLP.]
+[ROLE=background]
+Cross-lingual transfer learning has been used for a large variety NLP of tasks, e.g., automatic speech recognition BIBREF25, entity recognition BIBREF26, language modeling BIBREF27, or parsing BIBREF28, BIBREF29, BIBREF30. Machine translation has been no exception BIBREF31, BIBREF32, BIBREF33. Recent research asked how to automatically select a suitable source language for a given target language BIBREF34. This is similar to our work in that our findings could potentially be leveraged to find good source languages.
+
+
+[PARA_ID=train_1910.05456::S22::P0]
+[SECTION=Related Work ::: Acquisition of morphological inflection.]
+[ROLE=background]
+Finally, a lot of research has focused on human L1 and L2 acquisition of inflectional morphology BIBREF35, BIBREF36, BIBREF37, BIBREF38, BIBREF39, BIBREF40.
+
+
+[PARA_ID=train_1910.05456::S22::P1]
+[SECTION=Related Work ::: Acquisition of morphological inflection.]
+[ROLE=background]
+To name some specific examples, marques2011study investigated the effect of a stay abroad on Spanish L2 acquisition, including learning of its verbal morphology in English speakers. jia2003acquisition studied how Mandarin Chinese-speaking children learned the English plural morpheme. nicoladis2012young studied the English past tense acquisition in Chinese–English and French–English bilingual children. They found that, while both groups showed similar production accuracy, they differed slightly in the type of errors they made. Also considering the effect of the native language explicitly, yang2004impact investigated the acquisition of the tense-aspect system in an L2 for speakers of a native language which does not mark tense explicitly.
+
+
+[PARA_ID=train_1910.05456::S22::P2]
+[SECTION=Related Work ::: Acquisition of morphological inflection.]
+[ROLE=background]
+Finally, our work has been weakly motivated by bliss2006l2. There, the author asked a question for human subjects which is similar to the one we ask for neural models: How does the native language influence L2 acquisition of inflectional morphology?
+
+
+[PARA_ID=train_1910.05456::S23::P0]
+[SECTION=Conclusion and Future Work]
+[ROLE=conclusion]
+Motivated by the fact that, in humans, learning of a second language is influenced by a learner's native language, we investigated a similar question in artificial neural network models for morphological inflection: How does pretraining on different languages influence a model's learning of inflection in a target language?
+
+
+[PARA_ID=train_1910.05456::S23::P1]
+[SECTION=Conclusion and Future Work]
+[ROLE=conclusion]
+We performed experiments on eight different source languages and three different target languages. An extensive error analysis of all final models showed that (i) for closely related source and target languages, acquisition of target language inflection gets easier; (ii) knowledge of a prefixing language makes learning of inflection in a suffixing language more challenging, as well as the other way around; and (iii) languages which exhibit an agglutinative morphology facilitate learning of inflection in a second language.
+
+
+[PARA_ID=train_1910.05456::S23::P2]
+[SECTION=Conclusion and Future Work]
+[ROLE=conclusion]
+Future work might leverage those findings to improve neural network models for morphological inflection in low-resource languages, by choosing suitable source languages for pretraining.
+
+
+[PARA_ID=train_1910.05456::S23::P3]
+[SECTION=Conclusion and Future Work]
+[ROLE=conclusion]
+Another interesting next step would be to investigate how the errors made by our models compare to those by human L2 learners with different native languages. If the exhibited patterns resemble each other, computational models could be used to predict errors a person will make, which, in turn, could be leveraged for further research or the development of educational material.
+
+
+[PARA_ID=train_1910.05456::S24::P0]
+[SECTION=Acknowledgments]
+[ROLE=other]
+I would like to thank Samuel R. Bowman and Kyle Gorman for helpful discussions and suggestions. This work has benefited from the support of Samsung Research under the project Improving Deep Learning using Latent Structure and from the donation of a Titan V GPU by NVIDIA Corporation.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: Paradigms of the English lemmas dance and eat. dance has 4 distinct inflected forms; eat has 5.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: WALS features from the Morphology category. 20A: 0=Exclusively concatenative, 1=N/A. 21A: 0=No case, 1=Monoexponential case, 2=Case+number, 3=N/A. 21B: 0=monoexponential TAM, 1=TAM+agreement, 2=N/A. 22A: 0=2-3 categories per word, 1=4-5 categories per word, 2=N/A, 3=6-7 categories per word, 4=8-9 categories per word. 23A: 0=Dependent marking, 1=Double marking, 2=Head marking, 3=No marking, 4=N/A. 24A: 0=Dependent marking, 1=N/A, 2=Double marking. 25A: 0=Dependent-marking, 1=Inconsistent or other, 2=N/A. 25B: 0=Non-zero marking, 1=N/A. 26A: 0=Strongly suffixing, 1=Strong prefixing, 2=Equal prefixing and suffixing. 27A: 0=No productive reduplication, 1=Full reduplication only, 2=Productive full and partial reduplication. 28A: 0=Core cases only, 1=Core and non-core, 2=No case marking, 3=No syncretism, 4=N/A. 29A: 0=Syncretic, 1=Not syncretic, 2=N/A.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: Test accuracy.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 4: Validation accuracy.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 5: Error analysis for ENG as the model’s L2.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 7: Error analysis for ZUL as the model’s L2.
+
+
+[PARA_ID=train_1910.05456::FLOAT::caption_6]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 6: Error analysis for SPA as the model’s L2.
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 1-Table1-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Table2-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table3-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table4-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_4]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 6-Table5-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_5]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 7-Table7-1.png
+
+
+[PARA_ID=train_1910.05456::FLOAT::file_6]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 7-Table6-1.png

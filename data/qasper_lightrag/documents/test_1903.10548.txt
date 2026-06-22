@@ -1,0 +1,88 @@
+[PARA_ID=test_1903.10548::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Recognizing Arrow Of Time In The Short Stories
+
+
+[PARA_ID=test_1903.10548::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+Recognizing arrow of time in short stories is a challenging task. i.e., given only two paragraphs, determining which comes first and which comes next is a difficult task even for humans. In this paper, we have collected and curated a novel dataset for tackling this challenging task. We have shown that a pre-trained BERT architecture achieves reasonable accuracy on the task, and outperforms RNN-based architectures.
+
+
+[PARA_ID=test_1903.10548::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+Recurrent neural networks (RNN) and architectures based on RNNs like LSTM BIBREF0 has been used to process sequential data more than a decade. Recently, alternative architectures such as convolutional networks BIBREF1 , BIBREF2 and transformer model BIBREF3 have been used extensively and achieved the state of the art result in diverse natural language processing (NLP) tasks. Specifically, pre-trained models such as the OpenAI transformer BIBREF4 and BERT BIBREF5 which are based on transformer architecture, have significantly improved accuracy on different benchmarks.
+
+
+[PARA_ID=test_1903.10548::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper, we are introducing a new dataset which we call ParagraphOrdering, and test the ability of the mentioned models on this newly introduced dataset. We have got inspiration from "Learning and Using the Arrow of Time" paper BIBREF6 for defining our task. They sought to understand the arrow of time in the videos; Given ordered frames from the video, whether the video is playing backward or forward. They hypothesized that the deep learning algorithm should have the good grasp of the physics principle (e.g. water flows downward) to be able to predict the frame orders in time.
+
+
+[PARA_ID=test_1903.10548::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+Getting inspiration from this work, we have defined a similar task in the domain of NLP. Given two paragraphs, whether the second paragraph comes really after the first one or the order has been reversed. It is the way of learning the arrow of times in the stories and can be very beneficial in neural story generation tasks. Moreover, this is a self-supervised task, which means the labels come from the text itself.
+
+
+[PARA_ID=test_1903.10548::S1::P0]
+[SECTION=Paragraph Ordering Dataset]
+[ROLE=dataset]
+We have prepared a dataset, ParagraphOrdreing, which consists of around 300,000 paragraph pairs. We collected our data from Project Gutenberg. We have written an API for gathering and pre-processing in order to have the appropriate format for the defined task. Each example contains two paragraphs and a label which determines whether the second paragraph comes really after the first paragraph (true order with label 1) or the order has been reversed (Table 1 ). The detailed statistics of the data can be found in Table 2 .
+
+
+[PARA_ID=test_1903.10548::S2::P0]
+[SECTION=Approach]
+[ROLE=method]
+Different approaches have been used to solve this task. The best result belongs to classifying order of paragraphs using pre-trained BERT model. It achieves around $84\%$ accuracy on test set which outperforms other models significantly.
+
+
+[PARA_ID=test_1903.10548::S3::P0]
+[SECTION=Encoding with LSTM and Gated CNN]
+[ROLE=other]
+In this method, paragraphs are encoded separately, and the concatenation of the resulted encoding is going through the classifier. First, each paragraph is encoded with LSTM. The hidden state at the end of each sentence is extracted, and the resulting matrix is going through gated CNN BIBREF1 for extraction of single encoding for each paragraph. The accuracy is barely above $50\%$ , which depicts that this method is not very promising.
+
+
+[PARA_ID=test_1903.10548::S4::P0]
+[SECTION=Fine-tuning BERT]
+[ROLE=other]
+We have used a pre-trained BERT in two different ways. First, as a feature extractor without fine-tuning, and second, by fine-tuning the weights during training. The classification is completely based on the BERT paper, i.e., we represent the first and second paragraph as a single packed sequence, with the first paragraph using the A embedding and the second paragraph using the B embedding. In the case of feature extraction, the network weights freeze and CLS token are fed to the classifier. In the case of fine-tuning, we have used different numbers for maximum sequence length to test the capability of BERT in this task. First, just the last sentence of the first paragraph and the beginning sentence of the second paragraph has been used for classification. We wanted to know whether two sentences are enough for ordering classification or not. After that, we increased the number of tokens and accuracy respectively increases. We found this method very promising and the accuracy significantly increases with respect to previous methods (Table 3 ). This result reveals fine-tuning pre-trained BERT can approximately learn the order of the paragraphs and arrow of the time in the stories.
+
+
+[PARA_ID=test_1903.10548::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: A single example of ParagraphOrdering dataset.
+
+
+[PARA_ID=test_1903.10548::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: Statistics of ParagraphOrdering dataset.
+
+
+[PARA_ID=test_1903.10548::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: Accuracy on Test set.
+
+
+[PARA_ID=test_1903.10548::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 1-Table1-1.png
+
+
+[PARA_ID=test_1903.10548::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 2-Table2-1.png
+
+
+[PARA_ID=test_1903.10548::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 2-Table3-1.png

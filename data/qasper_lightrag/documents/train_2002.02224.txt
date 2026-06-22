@@ -1,0 +1,310 @@
+[PARA_ID=train_2002.02224::TITLE]
+[SECTION=Title]
+[ROLE=title]
+Citation Data of Czech Apex Courts
+
+
+[PARA_ID=train_2002.02224::ABSTRACT]
+[SECTION=Abstract]
+[ROLE=abstract]
+In this paper, we introduce the citation data of the Czech apex courts (Supreme Court, Supreme Administrative Court and Constitutional Court). This dataset was automatically extracted from the corpus of texts of Czech court decisions - CzCDC 1.0. We obtained the citation data by building the natural language processing pipeline for extraction of the court decision identifiers. The pipeline included the (i) document segmentation model and the (ii) reference recognition model. Furthermore, the dataset was manually processed to achieve high-quality citation data as a base for subsequent qualitative and quantitative analyses. The dataset will be made available to the general public.
+
+
+[PARA_ID=train_2002.02224::S0::P0]
+[SECTION=Introduction]
+[ROLE=introduction]
+Analysis of the way court decisions refer to each other provides us with important insights into the decision-making process at courts. This is true both for the common law courts and for their counterparts in the countries belonging to the continental legal system. Citation data can be used for both qualitative and quantitative studies, casting light in the behavior of specific judges through document analysis or allowing complex studies into changing the nature of courts in transforming countries.
+
+
+[PARA_ID=train_2002.02224::S0::P1]
+[SECTION=Introduction]
+[ROLE=introduction]
+That being said, it is still difficult to create sufficiently large citation datasets to allow a complex research. In the case of the Czech Republic, it was difficult to obtain a relevant dataset of the court decisions of the apex courts (Supreme Court, Supreme Administrative Court and Constitutional Court). Due to its size, it is nearly impossible to extract the references manually. One has to reach out for an automation of such task. However, study of court decisions displayed many different ways that courts use to cite even decisions of their own, not to mention the decisions of other courts.The great diversity in citations led us to the use of means of the natural language processing for the recognition and the extraction of the citation data from court decisions of the Czech apex courts.
+
+
+[PARA_ID=train_2002.02224::S0::P2]
+[SECTION=Introduction]
+[ROLE=introduction]
+In this paper, we describe the tool ultimately used for the extraction of the references from the court decisions, together with a subsequent way of manual processing of the raw data to achieve a higher-quality dataset. Section SECREF2 maps the related work in the area of legal citation analysis (SectionSECREF1), reference recognition (Section SECREF2), text segmentation (Section SECREF4), and data availability (Section SECREF3). Section SECREF3 describes the method we used for the citation extraction, listing the individual models and the way we have combined these models into the NLP pipeline. Section SECREF4 presents results in the terms of evaluation of the performance of our pipeline, the statistics of the raw data, further manual processing and statistics of the final citation dataset. Section SECREF5 discusses limitations of our work and outlines the possible future development. Section SECREF6 concludes this paper.
+
+
+[PARA_ID=train_2002.02224::S1::P0]
+[SECTION=Related work ::: Legal Citation Analysis]
+[ROLE=background]
+The legal citation analysis is an emerging phenomenon in the field of the legal theory and the legal empirical research.The legal citation analysis employs tools provided by the field of network analysis.
+
+
+[PARA_ID=train_2002.02224::S1::P1]
+[SECTION=Related work ::: Legal Citation Analysis]
+[ROLE=background]
+In spite of the long-term use of the citations in the legal domain (eg. the use of Shepard's Citations since 1873), interest in the network citation analysis increased significantly when Fowler et al. published the two pivotal works on the case law citations by the Supreme Court of the United States BIBREF0, BIBREF1. Authors used the citation data and network analysis to test the hypotheses about the function of stare decisis the doctrine and other issues of legal precedents. In the continental legal system, this work was followed by Winkels and de Ruyter BIBREF2. Authors adopted similar approach to Fowler to the court decisions of the Dutch Supreme Court. Similar methods were later used by Derlén and Lindholm BIBREF3, BIBREF4 and Panagis and Šadl BIBREF5 for the citation data of the Court of Justice of the European Union, and by Olsen and Küçüksu for the citation data of the European Court of Human Rights BIBREF6.
+
+
+[PARA_ID=train_2002.02224::S1::P2]
+[SECTION=Related work ::: Legal Citation Analysis]
+[ROLE=background]
+Additionally, a minor part in research in the legal network analysis resulted in the past in practical tools designed to help lawyers conduct the case law research. Kuppevelt and van Dijck built prototypes employing these techniques in the Netherlands BIBREF7. Görög a Weisz introduced the new legal information retrieval system, Justeus, based on a large database of the legal sources and partly on the network analysis methods. BIBREF8
+
+
+[PARA_ID=train_2002.02224::S2::P0]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+The area of reference recognition already contains a large amount of work. It is concerned with recognizing text spans in documents that are referring to other documents. As such, it is a classical topic within the AI & Law literature.
+
+
+[PARA_ID=train_2002.02224::S2::P1]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+The extraction of references from the Italian legislation based on regular expressions was reported by Palmirani et al. BIBREF9. The main goal was to bring references under a set of common standards to ensure the interoperability between different legal information systems.
+
+
+[PARA_ID=train_2002.02224::S2::P2]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+De Maat et al. BIBREF10 focused on an automated detection of references to legal acts in Dutch language. Their approach consisted of a grammar covering increasingly complex citation patterns.
+
+
+[PARA_ID=train_2002.02224::S2::P3]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+Opijnen BIBREF11 aimed for a reference recognition and a reference standardization using regular expressions accounting for multiple the variant of the same reference and multiple vendor-specific identifiers.
+
+
+[PARA_ID=train_2002.02224::S2::P4]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+The language specific work by Kríž et al. BIBREF12 focused on the detecting and classification references to other court decisions and legal acts. Authors used a statistical recognition (HMM and Perceptron algorithms) and reported F1-measure over 90% averaged over all entities. It is the state-of-art in the automatic recognition of references in the Czech court decisions. Unfortunately, it allows only for the detection of docket numbers and it is unable to recognize court-specific or vendor-specific identifiers in the court decisions.
+
+
+[PARA_ID=train_2002.02224::S2::P5]
+[SECTION=Related work ::: Reference Recognition]
+[ROLE=background]
+Other language specific-work includes our previous reference recognition model presented in BIBREF13. Prediction model is based on conditional random fields and it allows recognition of different constituents which then establish both explicit and implicit case-law and doctrinal references. Parts of this model were used in the pipeline described further within this paper in Section SECREF3.
+
+
+[PARA_ID=train_2002.02224::S3::P0]
+[SECTION=Related work ::: Data Availability]
+[ROLE=background]
+Large scale quantitative and qualitative studies are often hindered by the unavailability of court data. Access to court decisions is often hindered by different obstacles. In some countries, court decisions are not available at all, while in some other they are accessible only through legal information systems, often proprietary. This effectively restricts the access to court decisions in terms of the bulk data. This issue was already approached by many researchers either through making available selected data for computational linguistics studies or by making available datasets of digitized data for various purposes. Non-exhaustive list of publicly available corpora includes British Law Report Corpus BIBREF14, The Corpus of US Supreme Court Opinions BIBREF15,the HOLJ corpus BIBREF16, the Corpus of Historical English Law Reports, Corpus de Sentencias Penales BIBREF17, Juristisches Referenzkorpus BIBREF18 and many others.
+
+
+[PARA_ID=train_2002.02224::S3::P1]
+[SECTION=Related work ::: Data Availability]
+[ROLE=background]
+Language specific work in this area is presented by the publicly available Czech Court Decisions Corpus (CzCDC 1.0) BIBREF19. This corpus contains majority of court decisions of the Czech Supreme Court, the Supreme Administrative Court and the Constitutional Court, hence allowing a large-scale extraction of references to yield representative results. The CzCDC 1.0 was used as a dataset for extraction of the references as is described further within this paper in Section SECREF3. Unfortunately, despite containing 237 723 court decisions issued between 1st January 1993 and 30th September 2018, it is not complete. This fact is reflected in the analysis of the results.
+
+
+[PARA_ID=train_2002.02224::S4::P0]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+A large volume of legal information is available in unstructured form, which makes processing these data a challenging task – both for human lawyers and for computers. Schweighofer BIBREF20 called for generic tools allowing a document segmentation to ease the processing of unstructured data by giving them some structure.
+
+
+[PARA_ID=train_2002.02224::S4::P1]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+Topic-based segmentation often focuses on the identifying specific sentences that present borderlines of different textual segments.
+
+
+[PARA_ID=train_2002.02224::S4::P2]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+The automatic segmentation is not an individual goal – it always serves as a prerequisite for further tasks requiring structured data. Segmentation is required for the text summarization BIBREF21, BIBREF22, keyword extraction BIBREF23, textual information retrieval BIBREF24, and other applications requiring input in the form of structured data.
+
+
+[PARA_ID=train_2002.02224::S4::P3]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+Major part of research is focused on semantic similarity methods.The computing similarity between the parts of text presumes that a decrease of similarity means a topical border of two text segments. This approach was introduced by Hearst BIBREF22 and was used by Choi BIBREF25 and Heinonen BIBREF26 as well.
+
+
+[PARA_ID=train_2002.02224::S4::P4]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+Another approach takes word frequencies and presumes a border according to different key words extracted. Reynar BIBREF27 authored graphical method based on statistics called dotplotting. Similar techniques were used by Ye BIBREF28 or Saravanan BIBREF29. Bommarito et al. BIBREF30 introduced a Python library combining different features including pre-trained models to the use for automatic legal text segmentation. Li BIBREF31 included neural network into his method to segment Chinese legal texts.
+
+
+[PARA_ID=train_2002.02224::S4::P5]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+Šavelka and Ashley BIBREF32 similarly introduced the machine learning based approach for the segmentation of US court decisions texts into seven different parts. Authors reached high success rates in recognizing especially the Introduction and Analysis parts of the decisions.
+
+
+[PARA_ID=train_2002.02224::S4::P6]
+[SECTION=Related work ::: Document Segmentation]
+[ROLE=background]
+Language specific work includes the model presented by Harašta et al. BIBREF33. This work focuses on segmentation of the Czech court decisions into pre-defined topical segments. Parts of this segmentation model were used in the pipeline described further within this paper in Section SECREF3.
+
+
+[PARA_ID=train_2002.02224::S5::P0]
+[SECTION=Methodology]
+[ROLE=method]
+In this paper, we present and describe the citation dataset of the Czech top-tier courts. To obtain this dataset, we have processed the court decisions contained in CzCDC 1.0 dataset by the NLP pipeline consisting of the segmentation model introduced in BIBREF33, and parts of the reference recognition model presented in BIBREF13. The process is described in this section.
+
+
+[PARA_ID=train_2002.02224::S6::P0]
+[SECTION=Methodology ::: Dataset and models ::: CzCDC 1.0 dataset]
+[ROLE=method]
+Novotná and Harašta BIBREF19 prepared a dataset of the court decisions of the Czech Supreme Court, the Supreme Administrative Court and the Constitutional Court. The dataset contains 237,723 decisions published between 1st January 1993 and the 30th September 2018. These decisions are organised into three sub-corpora. The sub-corpus of the Supreme Court contains 111,977 decisions, the sub-corpus of the Supreme Administrative Court contains 52,660 decisions and the sub-corpus of the Constitutional Court contains 73,086 decisions. Authors in BIBREF19 assessed that the CzCDC currently contains approximately 91% of all decisions of the Supreme Court, 99,5% of all decisions of the Constitutional Court, and 99,9% of all decisions of the Supreme Administrative Court. As such, it presents the best currently available dataset of the Czech top-tier court decisions.
+
+
+[PARA_ID=train_2002.02224::S7::P0]
+[SECTION=Methodology ::: Dataset and models ::: Reference recognition model]
+[ROLE=method]
+Harašta and Šavelka BIBREF13 introduced a reference recognition model trained specifically for the Czech top-tier courts. Moreover, authors made their training data available in the BIBREF34. Given the lack of a single citation standard, references in this work consist of smaller units, because these were identified as more uniform and therefore better suited for the automatic detection. The model was trained using conditional random fields, which is a random field model that is globally conditioned on an observation sequence O. The states of the model correspond to event labels E. Authors used a first-order conditional random fields. Model was trained for each type of the smaller unit independently.
+
+
+[PARA_ID=train_2002.02224::S8::P0]
+[SECTION=Methodology ::: Dataset and models ::: Text segmentation model]
+[ROLE=method]
+Harašta et al. BIBREF33, authors introduced the model for the automatic segmentation of the Czech court decisions into pre-defined multi-paragraph parts. These segments include the Header (introduction of given case), History (procedural history prior the apex court proceeding), Submission/Rejoinder (petition of plaintiff and response of defendant), Argumentation (argumentation of the court hearing the case), Footer (legally required information, such as information about further proceedings), Dissent and Footnotes. The model for automatic segmentation of the text was trained using conditional random fields. The model was trained for each type independently.
+
+
+[PARA_ID=train_2002.02224::S9::P0]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+In order to obtain the citation data of the Czech apex courts, it was necessary to recognize and extract the references from the CzCDC 1.0. Given that training data for both the reference recognition model BIBREF13, BIBREF34 and the text segmentation model BIBREF33 are publicly available, we were able to conduct extensive error analysis and put together a pipeline to arguably achieve the maximum efficiency in the task. The pipeline described in this part is graphically represented in Figure FIGREF10.
+
+
+[PARA_ID=train_2002.02224::S9::P1]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+As the first step, every document in the CzCDC 1.0 was segmented using the text segmentation model. This allowed us to treat different parts of processed court documents differently in the further text processing. Specifically, it allowed us to subject only the specific part of a court decision, in this case the court argumentation, to further the reference recognition and extraction. A textual segment recognised as the court argumentation is then processed further.
+
+
+[PARA_ID=train_2002.02224::S9::P2]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+As the second step, parts recognised by the text segmentation model as a court argumentation was processed using the reference recognition model. After carefully studying the evaluation of the model's performance in BIBREF13, we have decided to use only part of the said model. Specifically, we have employed the recognition of the court identifiers, as we consider the rest of the smaller units introduced by Harašta and Šavelka of a lesser value for our task. Also, deploying only the recognition of the court identifiers allowed us to avoid the problematic parsing of smaller textual units into the references. The text spans recognised as identifiers of court decisions are then processed further.
+
+
+[PARA_ID=train_2002.02224::S9::P3]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+At this point, it is necessary to evaluate the performance of the above mentioned part of the pipeline before proceeding further. The evaluation of the performance is summarised in Table TABREF11. It shows that organising the two models into the pipeline boosted the performance of the reference recognition model, leading to a higher F1 measure in the initial recognition of the text spans and their classification.
+
+
+[PARA_ID=train_2002.02224::S9::P4]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+Further processing included:
+
+
+[PARA_ID=train_2002.02224::S9::P5]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+control and repair of incompletely identified court identifiers (manual);
+
+
+[PARA_ID=train_2002.02224::S9::P6]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+identification and sorting of identifiers as belonging to Supreme Court, Supreme Administrative Court or Constitutional Court (rule-based, manual);
+
+
+[PARA_ID=train_2002.02224::S9::P7]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+standardisation of different types of court identifiers (rule-based, manual);
+
+
+[PARA_ID=train_2002.02224::S9::P8]
+[SECTION=Methodology ::: Pipeline]
+[ROLE=method]
+parsing of identifiers with court decisions available in CzCDC 1.0.
+
+
+[PARA_ID=train_2002.02224::S10::P0]
+[SECTION=Results]
+[ROLE=result]
+Overall, through the process described in Section SECREF3, we have retrieved three datasets of extracted references - one dataset per each of the apex courts. These datasets consist of the individual pairs containing the identification of the decision from which the reference was retrieved, and the identification of the referred documents. As we only extracted references to other judicial decisions, we obtained 471,319 references from Supreme Court decisions, 167,237 references from Supreme Administrative Court decisions and 264,463 references from Constitutional Court Decisions. These are numbers of text spans identified as references prior the further processing described in Section SECREF3.
+
+
+[PARA_ID=train_2002.02224::S10::P1]
+[SECTION=Results]
+[ROLE=result]
+These references include all identifiers extracted from the court decisions contained in the CzCDC 1.0. Therefore, this number includes all other court decisions, including lower courts, the Court of Justice of the European Union, the European Court of Human Rights, decisions of other public authorities etc. Therefore, it was necessary to classify these into references referring to decisions of the Supreme Court, Supreme Administrative Court, Constitutional Court and others. These groups then underwent a standardisation - or more precisely a resolution - of different court identifiers used by the Czech courts. Numbers of the references resulting from this step are shown in Table TABREF16.
+
+
+[PARA_ID=train_2002.02224::S10::P2]
+[SECTION=Results]
+[ROLE=result]
+Following this step, we linked court identifiers with court decisions contained in the CzCDC 1.0. Given that, the CzCDC 1.0 does not contain all the decisions of the respective courts, we were not able to parse all the references. Numbers of the references resulting from this step are shown in Table TABREF17.
+
+
+[PARA_ID=train_2002.02224::S11::P0]
+[SECTION=Discussion]
+[ROLE=discussion]
+This paper introduced the first dataset of citation data of the three Czech apex courts. Understandably, there are some pitfalls and limitations to our approach.
+
+
+[PARA_ID=train_2002.02224::S11::P1]
+[SECTION=Discussion]
+[ROLE=discussion]
+As we admitted in the evaluation in Section SECREF9, the models we included in our NLP pipelines are far from perfect. Overall, we were able to achieve a reasonable recall and precision rate, which was further enhanced by several round of manual processing of the resulting data. However, it is safe to say that we did not manage to extract all the references. Similarly, because the CzCDC 1.0 dataset we used does not contain all the decisions of the respective courts, we were not able to parse all court identifiers to the documents these refer to. Therefore, the future work in this area may include further development of the resources we used. The CzCDC 1.0 would benefit from the inclusion of more documents of the Supreme Court, the reference recognition model would benefit from more refined training methods etc.
+
+
+[PARA_ID=train_2002.02224::S11::P2]
+[SECTION=Discussion]
+[ROLE=discussion]
+That being said, the presented dataset is currently the only available resource of its kind focusing on the Czech court decisions that is freely available to research teams. This significantly reduces the costs necessary to conduct these types of studies involving network analysis, and the similar techniques requiring a large amount of citation data.
+
+
+[PARA_ID=train_2002.02224::S12::P0]
+[SECTION=Conclusion]
+[ROLE=conclusion]
+In this paper, we have described the process of the creation of the first dataset of citation data of the three Czech apex courts. The dataset is publicly available for download at https://github.com/czech-case-law-relevance/czech-court-citations-dataset.
+
+
+[PARA_ID=train_2002.02224::S13::P0]
+[SECTION=Acknowledgment]
+[ROLE=other]
+J.H., and T.N. gratefully acknowledge the support from the Czech Science Foundation under grant no. GA-17-20645S. T.N. also acknowledges the institutional support of the Masaryk University. This paper was presented at CEILI Workshop on Legal Data Analysis held in conjunction with Jurix 2019 in Madrid, Spain.
+
+
+[PARA_ID=train_2002.02224::FLOAT::caption_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Figure 1: NLP pipeline including the text segmentation, reference recognition and parsing of references to the specific document
+
+
+[PARA_ID=train_2002.02224::FLOAT::caption_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 1: Model performance
+
+
+[PARA_ID=train_2002.02224::FLOAT::caption_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 2: References sorted by categories, unlinked
+
+
+[PARA_ID=train_2002.02224::FLOAT::caption_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: Table 3: References linked with texts in CzCDC
+
+
+[PARA_ID=train_2002.02224::FLOAT::file_0]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Figure1-1.png
+
+
+[PARA_ID=train_2002.02224::FLOAT::file_1]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 4-Table1-1.png
+
+
+[PARA_ID=train_2002.02224::FLOAT::file_2]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table2-1.png
+
+
+[PARA_ID=train_2002.02224::FLOAT::file_3]
+[SECTION=Figures and Tables]
+[ROLE=appendix]
+FLOAT SELECTED: 5-Table3-1.png

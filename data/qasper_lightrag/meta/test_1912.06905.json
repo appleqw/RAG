@@ -1,0 +1,7 @@
+{
+  "paper_id": "test_1912.06905",
+  "split": "test",
+  "title": "Long-length Legal Document Classification",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\test\\106.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\test_1912.06905.txt"
+}

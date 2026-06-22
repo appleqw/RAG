@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1910.05154",
+  "split": "train",
+  "title": "How Does Language Influence Documentation Workflow? Unsupervised Word Discovery Using Translations in Multiple Languages",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\130.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1910.05154.txt"
+}

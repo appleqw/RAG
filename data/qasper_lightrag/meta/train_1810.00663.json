@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1810.00663",
+  "split": "train",
+  "title": "Translating Navigation Instructions in Natural Language to a High-Level Plan for Behavioral Robot Navigation",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\125.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1810.00663.txt"
+}

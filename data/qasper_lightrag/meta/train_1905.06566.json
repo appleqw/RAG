@@ -1,0 +1,7 @@
+{
+  "paper_id": "train_1905.06566",
+  "split": "train",
+  "title": "HIBERT: Document Level Pre-training of Hierarchical Bidirectional Transformers for Document Summarization",
+  "source_json": "D:\\Project\\RAG\\data\\qasper\\train\\145.json",
+  "document_path": "D:\\Project\\RAG\\data\\qasper_lightrag\\documents\\train_1905.06566.txt"
+}
